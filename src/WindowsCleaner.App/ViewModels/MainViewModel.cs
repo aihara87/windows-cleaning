@@ -25,19 +25,25 @@ public enum NavPage
 
 public sealed class NavigationItem : ObservableObject
 {
+    private string _title;
     private bool _isSelected;
     private string _badgeText = string.Empty;
 
     public NavigationItem(NavPage page, string title, string iconData)
     {
         Page = page;
-        Title = title;
+        _title = title;
         IconData = iconData;
     }
 
     public NavPage Page { get; }
-    public string Title { get; }
     public string IconData { get; }
+
+    public string Title
+    {
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
 
     public bool IsSelected
     {
@@ -68,6 +74,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private readonly Func<IReadOnlyList<string>> _grayZoneRootsProvider;
     private readonly Func<IReadOnlyList<string>>? _additionalDriveRootsProvider;
+    private readonly LocalizationService _localization;
     private CancellationTokenSource? _scanCts;
     private bool _isSidebarCollapsed;
     private bool _isScanning;
@@ -96,7 +103,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         WevtUtilCleaner wevtCleaner,
         JsonAuditLogger auditLogger,
         Func<IReadOnlyList<string>>? grayZoneRootsProvider = null,
-        Func<IReadOnlyList<string>>? additionalDriveRootsProvider = null)
+        Func<IReadOnlyList<string>>? additionalDriveRootsProvider = null,
+        LocalizationService? localizationService = null)
     {
         ElevationService = elevationService ?? throw new ArgumentNullException(nameof(elevationService));
         ThemeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
@@ -116,6 +124,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AuditLogger = auditLogger ?? throw new ArgumentNullException(nameof(auditLogger));
         _grayZoneRootsProvider = grayZoneRootsProvider ?? GetSafeGrayZoneRoots;
         _additionalDriveRootsProvider = additionalDriveRootsProvider;
+        _localization = localizationService ?? LocalizationService.Current;
+        _statusMessage = _localization.Get("Str_Main_ReadyStatus", "Siap memindai drive sistem.");
 
         Settings = SettingsStore.Load();
         LatestAiResults = Array.Empty<AiScanEntry>();
@@ -124,7 +134,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ElevationService,
             StartScanFromCommand,
             CancelScan,
-            () => NavigateTo(NavPage.Pembersihan));
+            () => NavigateTo(NavPage.Pembersihan),
+            _localization);
 
         CleaningViewModel = new CleaningViewModel(
             ElevationService,
@@ -179,20 +190,23 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ThemeService,
             SettingsStore,
             OnnxClassifier,
-            onSettingsChanged: OnSettingsChanged);
+            onSettingsChanged: OnSettingsChanged,
+            localizationService: _localization);
 
         OverviewViewModel.UpdateStaticMetadata(ProtectedViewModel.TotalProtectedCount, OnnxClassifier.StatusMessage);
 
         NavigationItems = new ObservableCollection<NavigationItem>
         {
-            new(NavPage.Ringkasan, "Ringkasan", "M3,11 L10,4 L17,11 L17,18 L12,18 L12,13 L8,13 L8,18 L3,18 Z"),
-            new(NavPage.Pembersihan, "Pembersihan", "M4,15 L16,15 L15,19 L5,19 Z M9,3 L11,3 L11,10 L15,10 L16,13 L4,13 L5,10 L9,10 Z"),
-            new(NavPage.SistemDriver, "Sistem & Driver", "M3,4 L17,4 L17,14 L3,14 Z M7,17 L13,17 M10,14 L10,17"),
-            new(NavPage.DeteksiAi, "Deteksi AI", "M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z M10,7 L10,13 M7,10 L13,10"),
-            new(NavPage.Dilindungi, "Dilindungi", "M10,2 L17,5 L17,10 C17,14.5 14,17.5 10,19 C6,17.5 3,14.5 3,10 L3,5 Z"),
-            new(NavPage.RiwayatLog, "Riwayat Log", "M4,3 L14,3 L17,6 L17,18 L4,18 Z M7,9 L14,9 M7,13 L14,13"),
-            new(NavPage.Pengaturan, "Pengaturan", "M10,6 A4,4 0 1,1 9.99,6 Z M10,2 L10,4 M10,16 L10,18 M2,10 L4,10 M16,10 L18,10")
+            new(NavPage.Ringkasan, _localization.Get("Str_Nav_Overview", "Ringkasan"), "M3,11 L10,4 L17,11 L17,18 L12,18 L12,13 L8,13 L8,18 L3,18 Z"),
+            new(NavPage.Pembersihan, _localization.Get("Str_Nav_Cleaning", "Pembersihan"), "M4,15 L16,15 L15,19 L5,19 Z M9,3 L11,3 L11,10 L15,10 L16,13 L4,13 L5,10 L9,10 Z"),
+            new(NavPage.SistemDriver, _localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"), "M3,4 L17,4 L17,14 L3,14 Z M7,17 L13,17 M10,14 L10,17"),
+            new(NavPage.DeteksiAi, _localization.Get("Str_Nav_AiDetection", "Deteksi AI"), "M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z M10,7 L10,13 M7,10 L13,10"),
+            new(NavPage.Dilindungi, _localization.Get("Str_Nav_Protected", "Dilindungi"), "M10,2 L17,5 L17,10 C17,14.5 14,17.5 10,19 C6,17.5 3,14.5 3,10 L3,5 Z"),
+            new(NavPage.RiwayatLog, _localization.Get("Str_Nav_AuditLog", "Riwayat Log"), "M4,3 L14,3 L17,6 L17,18 L4,18 Z M7,9 L14,9 M7,13 L14,13"),
+            new(NavPage.Pengaturan, _localization.Get("Str_Nav_Settings", "Pengaturan"), "M10,6 A4,4 0 1,1 9.99,6 Z M10,2 L10,4 M10,16 L10,18 M2,10 L4,10 M16,10 L18,10")
         };
+
+        _localization.LanguageChanged += OnLanguageChanged;
 
         SelectNavigationCommand = new RelayCommand(param =>
         {
@@ -255,7 +269,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public event EventHandler<ExecutionSummary>? CleaningExecuted;
 
     public bool IsElevated => ElevationService.IsElevated;
-    public string ElevationStatusText => IsElevated ? "Administrator" : "Mode Standar";
+    public string ElevationStatusText => IsElevated
+        ? _localization.Get("Str_Common_ModeAdmin", "Administrator")
+        : _localization.Get("Str_Common_ModeStandard", "Mode Standar");
     public bool IsAnyModalOpen => CleaningViewModel.IsAnyDialogOpen || SystemDriverViewModel.IsConfirmDialogOpen;
 
     public bool IsSidebarCollapsed
@@ -274,8 +290,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public double SidebarWidth => IsSidebarCollapsed ? 64.0 : 224.0;
 
     public string ToggleSidebarTooltip => IsSidebarCollapsed
-        ? "Perluas bilah navigasi"
-        : "Ciutkan bilah navigasi";
+        ? _localization.Get("Str_Nav_ExpandSidebar", "Perluas navigasi sidebar")
+        : _localization.Get("Str_Nav_CollapseSidebar", "Perkecil navigasi sidebar");
 
     public bool IsScanning
     {
@@ -361,6 +377,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         Settings = SettingsStore.Load();
         ThemeService.ApplyTheme(Settings.Theme);
+        _localization.ApplyLanguage(Settings.Language);
     }
 
     public async Task RunFullScanAsync()
@@ -377,17 +394,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         if (!scanSystemDrive && additionalDriveRoots.Count == 0)
         {
-            const string noDriveMsg = "Pilih minimal satu drive di halaman Ringkasan sebelum memulai pemindaian.";
+            string noDriveMsg = _localization.Get("Str_Main_SelectDriveError", "Pilih minimal satu drive di halaman Ringkasan sebelum memulai pemindaian.");
             StatusMessage = noDriveMsg;
             OverviewViewModel.SetError(noDriveMsg);
             return;
         }
 
         IsScanning = true;
-        StatusMessage = $"Memindai kategori pembersihan di {OverviewViewModel.SelectedDrivesLabel}...";
-        OverviewViewModel.SetScanningState(true, "Memulai pemindaian...");
-        CleaningViewModel.SetScanningState(true, "Memulai pemindaian...");
-        AiDetectionViewModel.SetScanningState(true, "Memulai pemindaian...");
+        StatusMessage = _localization.Format("Str_Main_ScanningStatusFmt", OverviewViewModel.SelectedDrivesLabel);
+        string startingMsg = _localization.Get("Str_Main_StartingScan", "Memulai pemindaian...");
+        OverviewViewModel.SetScanningState(true, startingMsg);
+        CleaningViewModel.SetScanningState(true, startingMsg);
+        AiDetectionViewModel.SetScanningState(true, startingMsg);
 
         _scanCts?.Dispose();
         var scanCts = new CancellationTokenSource();
@@ -532,12 +550,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             UpdateNavigationBadge(NavPage.Pembersihan, ByteSizeFormatter.Format(CleaningViewModel.TotalFoundBytes));
             UpdateNavigationBadge(NavPage.DeteksiAi, pendingAiCount > 0 ? pendingAiCount.ToString() : string.Empty);
 
-            StatusMessage = $"Pemindaian selesai. Ditemukan {CleaningViewModel.TotalFoundText} kandidat pembersihan.";
+            StatusMessage = _localization.Format("Str_Main_ScanDoneFmt", CleaningViewModel.TotalFoundText);
             NavigateTo(NavPage.Pembersihan);
         }
         catch (OperationCanceledException)
         {
-            const string cancelledMsg = "Pemindaian dibatalkan oleh pengguna.";
+            string cancelledMsg = _localization.Get("Str_Main_ScanCancelled", "Pemindaian dibatalkan oleh pengguna.");
             StatusMessage = cancelledMsg;
             OverviewViewModel.SetError(cancelledMsg);
             CleaningViewModel.SetError(cancelledMsg);
@@ -545,7 +563,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            string errMsg = $"Pemindaian gagal: {ex.Message}";
+            string errMsg = _localization.Format("Str_Main_ScanFailedFmt", ex.Message);
             StatusMessage = errMsg;
             OverviewViewModel.SetError(errMsg);
             CleaningViewModel.SetError(errMsg);
@@ -564,12 +582,37 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _localization.LanguageChanged -= OnLanguageChanged;
         _scanCts?.Cancel();
         _scanCts?.Dispose();
         _scanCts = null;
         CleaningViewModel.Dispose();
         SystemDriverViewModel.Dispose();
         OnnxClassifier.Dispose();
+    }
+
+    private void OnLanguageChanged(object? sender, string languageCode)
+    {
+        foreach (var item in NavigationItems)
+        {
+            item.Title = item.Page switch
+            {
+                NavPage.Ringkasan => _localization.Get("Str_Nav_Overview", "Ringkasan"),
+                NavPage.Pembersihan => _localization.Get("Str_Nav_Cleaning", "Pembersihan"),
+                NavPage.SistemDriver => _localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"),
+                NavPage.DeteksiAi => _localization.Get("Str_Nav_AiDetection", "Deteksi AI"),
+                NavPage.Dilindungi => _localization.Get("Str_Nav_Protected", "Dilindungi"),
+                NavPage.RiwayatLog => _localization.Get("Str_Nav_AuditLog", "Riwayat Log"),
+                NavPage.Pengaturan => _localization.Get("Str_Nav_Settings", "Pengaturan"),
+                _ => item.Title
+            };
+        }
+
+        OnPropertyChanged(nameof(ElevationStatusText));
+        OnPropertyChanged(nameof(ToggleSidebarTooltip));
+        CleaningViewModel.RefreshLocalizedLabels();
+        AuditLogViewModel.Refresh();
+        ProtectedViewModel.Refresh();
     }
 
     private void StartScanFromCommand()

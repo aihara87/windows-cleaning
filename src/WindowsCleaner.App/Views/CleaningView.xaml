@@ -40,7 +40,7 @@
                                         BorderBrush="{DynamicResource ConfirmForegroundBrush}"
                                         Visibility="{Binding RequiresElevationToSelect, Converter={StaticResource BoolToVisibility}}"
                                         Margin="8,0,0,0">
-                                    <TextBlock Text="PERLU ADMIN"
+                                    <TextBlock Text="{DynamicResource Str_Common_AdminRequiredBadge}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ConfirmForegroundBrush}" />
@@ -56,7 +56,7 @@
                             <TextBlock Margin="0,4,0,0"
                                        FontSize="11"
                                        Foreground="{DynamicResource TextSecondaryBrush}">
-                                <Run Text="Metode: " />
+                                <Run Text="{DynamicResource Str_Cleaning_MethodPrefix}" />
                                 <Run Text="{Binding MethodLabel, Mode=OneWay}" />
                                 <Run Text=" | " />
                                 <Run Text="{Binding ItemCountText, Mode=OneWay}" />
@@ -173,11 +173,11 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Pembersihan Drive"
+                            <TextBlock Text="{DynamicResource Str_Cleaning_Title}"
                                        FontSize="20"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="Pilih kategori yang ingin dibersihkan. Zona Aman dicentang otomatis; Perlu Persetujuan selalu membutuhkan centang manual."
+                            <TextBlock Text="{DynamicResource Str_Cleaning_Subtitle}"
                                        Margin="0,4,16,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -185,7 +185,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                            <TextBlock Text="TOTAL TERDETEKSI"
+                            <TextBlock Text="{DynamicResource Str_Cleaning_TotalDetected}"
                                        FontSize="10.5"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -204,7 +204,7 @@
                                 Padding="14,8"
                                 VerticalAlignment="Center">
                             <StackPanel>
-                                <TextBlock Text="SIAP DIBERSIHKAN"
+                                <TextBlock Text="{DynamicResource Str_Cleaning_ReadyToClean}"
                                            FontSize="10.5"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -226,13 +226,13 @@
                         Margin="0,0,0,16">
                     <DockPanel>
                         <Button DockPanel.Dock="Right"
-                                Content="Pindai Ulang"
+                                Content="{DynamicResource Str_Common_Rescan}"
                                 Command="{Binding StartScanCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 VerticalAlignment="Center"
                                 Margin="12,0,0,0" />
                         <StackPanel>
-                            <TextBlock Text="Perhatian"
+                            <TextBlock Text="{DynamicResource Str_Cleaning_AttentionTitle}"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -253,13 +253,13 @@
                         Margin="0,0,0,16">
                     <DockPanel>
                         <Button DockPanel.Dock="Right"
-                                Content="Mulai Ulang sebagai Administrator"
+                                Content="{DynamicResource Str_Common_RestartAsAdmin}"
                                 Command="{Binding ElevateAdminCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 VerticalAlignment="Center"
                                 Margin="12,0,0,0" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Kategori Sistem Terkunci (Mode Pengguna Standar)"
+                            <TextBlock Text="{DynamicResource Str_Cleaning_LockedAdminTitle}"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ConfirmForegroundBrush}" />
@@ -279,11 +279,11 @@
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right"
-                                    Content="Batalkan Pindai"
+                                    Content="{DynamicResource Str_Common_CancelScan}"
                                     Command="{Binding CancelScanCommand}"
                                     Style="{StaticResource SecondaryButtonStyle}" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Memindai Kategori Pembersihan..."
+                                <TextBlock Text="{DynamicResource Str_Cleaning_ScanningTitle}"
                                            FontSize="15"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -312,10 +312,10 @@
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right"
-                                    Content="Batalkan"
+                                    Content="{DynamicResource Str_Common_CancelOperation}"
                                     Command="{Binding CancelCleanCommand}"
                                     Style="{StaticResource SecondaryButtonStyle}" />
-                            <TextBlock Text="Sedang Menjalankan Pembersihan..."
+                            <TextBlock Text="{DynamicResource Str_Cleaning_CleaningTitle}"
                                        FontSize="15"
                                        FontWeight="SemiBold"
                                        VerticalAlignment="Center"
@@ -337,7 +337,7 @@
                         Visibility="{Binding IsEmptyState, Converter={StaticResource BoolToVisibility}}"
                         Padding="24">
                     <StackPanel HorizontalAlignment="Left" MaxWidth="620">
-                        <TextBlock Text="Belum Ada Hasil Pemindaian"
+                        <TextBlock Text="{DynamicResource Str_Cleaning_EmptyTitle}"
                                    FontSize="16"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -345,8 +345,8 @@
                                    FontSize="13"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
-                                   Text="Mulai pemindaian drive yang dipilih di halaman Ringkasan untuk melihat daftar cache, file sementara, dan berkas lama yang dikelompokkan ke Zona Aman dan Perlu Persetujuan. Anda dapat menjalankan Simulasi (Dry-Run) sebelum menghapus apa pun." />
-                        <Button Content="Mulai Pemindaian"
+                                   Text="{DynamicResource Str_Cleaning_EmptyDesc}" />
+                        <Button Content="{DynamicResource Str_Common_StartScan}"
                                 Command="{Binding StartScanCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 HorizontalAlignment="Left" />
@@ -361,12 +361,12 @@
                                 Background="{DynamicResource SafeBackgroundBrush}"
                                 BorderBrush="{DynamicResource SafeForegroundBrush}"
                                 Margin="0,0,10,0">
-                            <TextBlock Text="AMAN"
+                            <TextBlock Text="{DynamicResource Str_Common_ZoneSafe}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource SafeForegroundBrush}" />
                         </Border>
-                        <TextBlock Text="Zona Aman (Direkomendasikan)"
+                        <TextBlock Text="{DynamicResource Str_Cleaning_SafeGroupHeading}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"
@@ -382,12 +382,12 @@
                                 Background="{DynamicResource ConfirmBackgroundBrush}"
                                 BorderBrush="{DynamicResource ConfirmForegroundBrush}"
                                 Margin="0,0,10,0">
-                            <TextBlock Text="PERSETUJUAN"
+                            <TextBlock Text="{DynamicResource Str_Common_ZoneConfirm}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ConfirmForegroundBrush}" />
                         </Border>
-                        <TextBlock Text="Perlu Persetujuan (Tidak Dicentang Otomatis)"
+                        <TextBlock Text="{DynamicResource Str_Cleaning_ConfirmGroupHeading}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"
@@ -410,19 +410,19 @@
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                     <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
-                        <Run Text="Kategori dipilih: " />
+                        <Run Text="{DynamicResource Str_Cleaning_SelectedCategoriesPrefix}" />
                         <Run Text="{Binding SelectedCategoryCount, Mode=OneWay}" FontWeight="SemiBold" />
-                        <Run Text=" | Perkiraan ruang bebas: " />
+                        <Run Text="{DynamicResource Str_Cleaning_EstimatedFreePrefix}" />
                         <Run Text="{Binding SelectedBytesText, Mode=OneWay}" FontWeight="SemiBold" />
                     </TextBlock>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Pindai Ulang"
+                    <Button Content="{DynamicResource Str_Common_Rescan}"
                             Command="{Binding StartScanCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="0,0,8,0" />
-                    <Button Content="Simulasi (Dry-Run)"
+                    <Button Content="{DynamicResource Str_Common_SimulateDryRun}"
                             Command="{Binding SimulateCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="0,0,8,0" />
@@ -445,7 +445,7 @@
                     Padding="20"
                     KeyboardNavigation.TabNavigation="Cycle">
                 <StackPanel>
-                    <TextBlock Text="Konfirmasi Pembersihan"
+                    <TextBlock Text="{DynamicResource Str_Cleaning_ConfirmTitle}"
                                FontSize="17"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -468,18 +468,18 @@
                                    Foreground="{DynamicResource ConfirmForegroundBrush}" />
                     </Border>
 
-                    <TextBlock Text="Tekan Escape atau Batal untuk membatalkan."
+                    <TextBlock Text="{DynamicResource Str_Common_EscapeHint}"
                                Margin="0,12,0,0"
                                FontSize="11.5"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
                         <Button x:Name="ConfirmCancelButton"
-                                Content="Batal"
+                                Content="{DynamicResource Str_Common_Cancel}"
                                 Command="{Binding CloseDialogsCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Margin="0,0,8,0" />
-                        <Button Content="Ya, Bersihkan Sekarang"
+                        <Button Content="{DynamicResource Str_Cleaning_ConfirmExecute}"
                                 Command="{Binding ConfirmExecuteCleanCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>
@@ -514,14 +514,14 @@
                                    FontSize="11"
                                    TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextSecondaryBrush}">
-                            <Run Text="Log audit: " />
+                            <Run Text="{DynamicResource Str_Cleaning_AuditLogPrefix}" />
                             <Run Text="{Binding ResultAuditLogPath, Mode=OneWay}" />
                         </TextBlock>
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
                         <Button x:Name="ResultCloseButton"
-                                Content="Tutup (Esc)"
+                                Content="{DynamicResource Str_Common_CloseEsc}"
                                 Command="{Binding CloseDialogsCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>

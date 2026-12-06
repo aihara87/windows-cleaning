@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/DarkTheme.xaml" />
+                <ResourceDictionary Source="Localization/Strings.id.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <helpers:BoolToVisibilityConverter x:Key="BoolToVisibility" />

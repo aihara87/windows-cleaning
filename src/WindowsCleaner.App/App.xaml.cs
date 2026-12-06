@@ -25,6 +25,8 @@ public partial class App : Application
         var themeService = new ThemeService();
         themeService.ApplyTheme(settings.Theme);
 
+        LocalizationService.Current.ApplyLanguage(settings.Language);
+
         var elevationService = new ElevationService();
 
         string baseDir = AppContext.BaseDirectory;

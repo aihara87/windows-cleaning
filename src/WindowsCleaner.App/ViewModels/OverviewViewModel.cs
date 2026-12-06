@@ -57,7 +57,8 @@ public sealed class DriveSummaryItem : ObservableObject
     public string UsageLabel { get; }
     public bool IsSystemDrive { get; }
 
-    public string SelectionAutomationName => $"Sertakan {DisplayName} dalam pemindaian";
+    public string SelectionAutomationName =>
+        LocalizationService.Current.Format("Str_Overview_IncludeDriveFmt", DisplayName);
 
     public bool IsSelectedForScan
     {
@@ -78,32 +79,38 @@ public sealed class OverviewViewModel : ObservableObject
     private readonly Action _startScanAction;
     private readonly Action _cancelScanAction;
     private readonly Action _openCleaningAction;
+    private readonly LocalizationService _localization;
 
     private bool _hasScanned;
     private bool _isScanning;
     private string _currentScanPath = string.Empty;
     private int _filesScanned;
     private long _bytesScanned;
-    private string _lastScanTimeText = "Belum pernah dipindai";
+    private DateTime? _lastScanLocalTime;
+    private string _lastScanTimeText;
     private long _safeZoneBytes;
     private int _safeZoneItemCount;
     private long _confirmZoneBytes;
     private int _confirmZoneItemCount;
     private int _protectedRuleCount;
     private int _aiDetectedCount;
-    private string _onnxModelStatus = "Model AI lokal belum aktif";
+    private string _onnxModelStatus;
     private string _errorMessage = string.Empty;
 
     public OverviewViewModel(
         IElevationService elevationService,
         Action startScanAction,
         Action cancelScanAction,
-        Action openCleaningAction)
+        Action openCleaningAction,
+        LocalizationService? localizationService = null)
     {
         _elevationService = elevationService ?? throw new ArgumentNullException(nameof(elevationService));
         _startScanAction = startScanAction ?? throw new ArgumentNullException(nameof(startScanAction));
         _cancelScanAction = cancelScanAction ?? throw new ArgumentNullException(nameof(cancelScanAction));
         _openCleaningAction = openCleaningAction ?? throw new ArgumentNullException(nameof(openCleaningAction));
+        _localization = localizationService ?? LocalizationService.Current;
+        _lastScanTimeText = _localization.Get("Str_Overview_NeverScanned", "Belum pernah dipindai");
+        _onnxModelStatus = _localization.Get("Str_Overview_ModelNotActive", "Model AI lokal belum aktif");
 
         Drives = new ObservableCollection<DriveSummaryItem>();
         StartScanCommand = new RelayCommand(_startScanAction, () => !IsScanning && HasSelectedDrive);
@@ -112,6 +119,7 @@ public sealed class OverviewViewModel : ObservableObject
         RefreshDrivesCommand = new RelayCommand(RefreshDrives);
         ElevateAdminCommand = new RelayCommand(ExecuteElevateAdmin, () => !IsElevated);
 
+        _localization.LanguageChanged += OnLanguageChanged;
         RefreshDrives();
     }
 
@@ -134,18 +142,24 @@ public sealed class OverviewViewModel : ObservableObject
             var selected = Drives.Where(d => d.IsSelectedForScan).Select(d => d.DriveName).ToList();
             if (selected.Count == 0)
             {
-                return Drives.Count == 0 ? "Drive Sistem" : "Belum ada drive dipilih";
+                return Drives.Count == 0
+                    ? _localization.Get("Str_Overview_SystemDriveFallbackLabel", "Drive Sistem")
+                    : _localization.Get("Str_Overview_NoDriveSelected", "Belum ada drive dipilih");
             }
 
             return $"Drive {string.Join(", ", selected)}";
         }
     }
 
-    public string ScanButtonText => HasSelectedDrive ? $"Pindai {SelectedDrivesLabel}" : "Pilih Drive Dahulu";
+    public string ScanButtonText => HasSelectedDrive
+        ? _localization.Format("Str_Overview_ScanSelectedFmt", SelectedDrivesLabel)
+        : _localization.Get("Str_Overview_SelectDriveFirst", "Pilih Drive Dahulu");
 
-    public string StartScanButtonText => HasSelectedDrive ? $"Mulai Pindai {SelectedDrivesLabel}" : "Pilih Drive Dahulu";
+    public string StartScanButtonText => HasSelectedDrive
+        ? _localization.Format("Str_Overview_StartScanSelectedFmt", SelectedDrivesLabel)
+        : _localization.Get("Str_Overview_SelectDriveFirst", "Pilih Drive Dahulu");
 
-    public string ScanningHeaderText => $"Sedang Memindai {SelectedDrivesLabel}";
+    public string ScanningHeaderText => _localization.Format("Str_Overview_ScanningHeaderFmt", SelectedDrivesLabel);
 
     public IReadOnlyList<string> GetSelectedAdditionalDriveRoots() =>
         Drives
@@ -156,7 +170,9 @@ public sealed class OverviewViewModel : ObservableObject
 
     public bool IsElevated => _elevationService.IsElevated;
 
-    public string ElevationBadgeText => IsElevated ? "Mode Administrator" : "Mode Pengguna Standar";
+    public string ElevationBadgeText => IsElevated
+        ? _localization.Get("Str_Common_ModeAdminLabel", "Mode Administrator")
+        : _localization.Get("Str_Common_ModeStandardLabel", "Mode Pengguna Standar");
 
     public bool HasScanned
     {
@@ -219,7 +235,10 @@ public sealed class OverviewViewModel : ObservableObject
     }
 
     public string ScanProgressSummary =>
-        $"{FilesScanned.ToString("N0", CultureInfo.InvariantCulture)} berkas diperiksa ({ByteSizeFormatter.Format(BytesScanned)})";
+        _localization.Format(
+            "Str_Overview_ScanProgressFmt",
+            FilesScanned.ToString("N0", CultureInfo.InvariantCulture),
+            ByteSizeFormatter.Format(BytesScanned));
 
     public string LastScanTimeText
     {
@@ -229,18 +248,18 @@ public sealed class OverviewViewModel : ObservableObject
 
     public string SafeZoneBytesText => ByteSizeFormatter.Format(_safeZoneBytes);
     public string SafeZoneDetailText => HasScanned
-        ? $"{_safeZoneItemCount.ToString("N0", CultureInfo.InvariantCulture)} item terdeteksi siap dibersihkan"
-        : "Belum ada data pemindaian";
+        ? _localization.Format("Str_Overview_SafeDetailFmt", _safeZoneItemCount.ToString("N0", CultureInfo.InvariantCulture))
+        : _localization.Get("Str_Overview_NoScanData", "Belum ada data pemindaian");
 
     public string ConfirmZoneBytesText => ByteSizeFormatter.Format(_confirmZoneBytes);
     public string ConfirmZoneDetailText => HasScanned
-        ? $"{_confirmZoneItemCount.ToString("N0", CultureInfo.InvariantCulture)} item memerlukan persetujuan manual"
-        : "Belum ada data pemindaian";
+        ? _localization.Format("Str_Overview_ConfirmDetailFmt", _confirmZoneItemCount.ToString("N0", CultureInfo.InvariantCulture))
+        : _localization.Get("Str_Overview_NoScanData", "Belum ada data pemindaian");
 
-    public string ProtectedCountText => $"{_protectedRuleCount.ToString("N0", CultureInfo.InvariantCulture)} jalur";
-    public string ProtectedDetailText => "Dikunci permanen oleh Hard Blocklist dan pengecualian pengguna";
+    public string ProtectedCountText => _localization.Format("Str_Common_PathsUnit", _protectedRuleCount.ToString("N0", CultureInfo.InvariantCulture));
+    public string ProtectedDetailText => _localization.Get("Str_Overview_ProtectedDetail", "Dikunci permanen oleh Hard Blocklist dan pengecualian pengguna");
 
-    public string AiDetectedText => $"{_aiDetectedCount.ToString("N0", CultureInfo.InvariantCulture)} folder";
+    public string AiDetectedText => _localization.Format("Str_Common_FoldersUnit", _aiDetectedCount.ToString("N0", CultureInfo.InvariantCulture));
 
     public string OnnxModelStatus
     {
@@ -329,7 +348,10 @@ public sealed class OverviewViewModel : ObservableObject
         HasScanned = true;
         IsScanning = false;
         ErrorMessage = string.Empty;
-        LastScanTimeText = $"Pemindaian terakhir: {completedLocalTime:dd MMM yyyy HH:mm:ss}";
+        _lastScanLocalTime = completedLocalTime;
+        LastScanTimeText = _localization.Format(
+            "Str_Overview_LastScanFmt",
+            completedLocalTime.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture));
 
         OnPropertyChanged(nameof(SafeZoneBytesText));
         OnPropertyChanged(nameof(SafeZoneDetailText));
@@ -370,7 +392,9 @@ public sealed class OverviewViewModel : ObservableObject
                     : isSystem;
 
                 string label = string.IsNullOrWhiteSpace(drive.VolumeLabel)
-                    ? (isSystem ? "Drive Sistem" : "Disk Lokal")
+                    ? (isSystem
+                        ? _localization.Get("Str_Overview_SystemDriveFallbackLabel", "Drive Sistem")
+                        : _localization.Get("Str_Overview_LocalDiskFallbackLabel", "Disk Lokal"))
                     : drive.VolumeLabel;
 
                 Drives.Add(new DriveSummaryItem(
@@ -384,7 +408,11 @@ public sealed class OverviewViewModel : ObservableObject
                     usedText: ByteSizeFormatter.Format(used),
                     freeText: ByteSizeFormatter.Format(free),
                     totalText: ByteSizeFormatter.Format(total),
-                    usageLabel: $"{usedPercent.ToString("0.0", CultureInfo.InvariantCulture)}% terpakai ({ByteSizeFormatter.Format(free)} tersisa dari {ByteSizeFormatter.Format(total)})",
+                    usageLabel: _localization.Format(
+                        "Str_Overview_DriveUsageFmt",
+                        usedPercent.ToString("0.0", CultureInfo.InvariantCulture),
+                        ByteSizeFormatter.Format(free),
+                        ByteSizeFormatter.Format(total)),
                     isSystemDrive: isSystem,
                     isSelectedForScan: isSelected,
                     onSelectionChanged: NotifyDriveSelectionChanged));
@@ -407,6 +435,24 @@ public sealed class OverviewViewModel : ObservableObject
         OnPropertyChanged(nameof(StartScanButtonText));
         OnPropertyChanged(nameof(ScanningHeaderText));
         StartScanCommand.RaiseCanExecuteChanged();
+    }
+
+    private void OnLanguageChanged(object? sender, string languageCode)
+    {
+        LastScanTimeText = _lastScanLocalTime.HasValue
+            ? _localization.Format(
+                "Str_Overview_LastScanFmt",
+                _lastScanLocalTime.Value.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture))
+            : _localization.Get("Str_Overview_NeverScanned", "Belum pernah dipindai");
+
+        OnPropertyChanged(nameof(ElevationBadgeText));
+        OnPropertyChanged(nameof(ScanProgressSummary));
+        OnPropertyChanged(nameof(SafeZoneDetailText));
+        OnPropertyChanged(nameof(ConfirmZoneDetailText));
+        OnPropertyChanged(nameof(ProtectedCountText));
+        OnPropertyChanged(nameof(ProtectedDetailText));
+        OnPropertyChanged(nameof(AiDetectedText));
+        RefreshDrives();
     }
 
     private void ExecuteElevateAdmin()

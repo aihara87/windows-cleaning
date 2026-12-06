@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <Page Remove="Localization\Strings.*.xaml" />
+    <Resource Include="Localization\Strings.*.xaml" />
   </ItemGroup>
 
   <ItemGroup>

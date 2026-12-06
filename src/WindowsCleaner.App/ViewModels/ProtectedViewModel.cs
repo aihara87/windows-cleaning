@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
+using WindowsCleaner.App.Services;
 using WindowsCleaner.Core.Models;
 using WindowsCleaner.Core.Rules;
 
@@ -102,8 +103,10 @@ public sealed class ProtectedViewModel : ObservableObject
     public bool HasUserOverrides => UserOverrideEntries.Count > 0;
     public int TotalProtectedCount =>
         SystemBlocklistEntries.Count + UserOverrideEntries.Count(e => e.Zone == SafetyZone.Protected);
-    public string SystemBlocklistCountText => $"{SystemBlocklistEntries.Count.ToString("N0", CultureInfo.InvariantCulture)} jalur terkunci";
-    public string UserOverridesCountText => $"{UserOverrideEntries.Count.ToString("N0", CultureInfo.InvariantCulture)} pengecualian";
+    public string SystemBlocklistCountText =>
+        LocalizationService.Current.Format("Str_Protected_CountBlocklistFmt", SystemBlocklistEntries.Count.ToString("N0", CultureInfo.InvariantCulture));
+    public string UserOverridesCountText =>
+        LocalizationService.Current.Format("Str_Protected_CountOverrideFmt", UserOverrideEntries.Count.ToString("N0", CultureInfo.InvariantCulture));
 
     public void Refresh()
     {

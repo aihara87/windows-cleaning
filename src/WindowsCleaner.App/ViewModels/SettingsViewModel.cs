@@ -14,10 +14,12 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly ThemeService _themeService;
     private readonly AppSettingsStore _settingsStore;
     private readonly OnnxFolderClassifier _onnxClassifier;
+    private readonly LocalizationService _localization;
     private readonly Action<string> _openFolderAction;
     private readonly Action? _onSettingsChanged;
 
     private string _currentTheme;
+    private string _currentLanguage;
     private int _minAgeHours;
     private string _minAgeHoursInput;
     private string _errorMessage = string.Empty;
@@ -28,29 +30,40 @@ public sealed class SettingsViewModel : ObservableObject
         AppSettingsStore settingsStore,
         OnnxFolderClassifier onnxClassifier,
         Action<string>? openFolderAction = null,
-        Action? onSettingsChanged = null)
+        Action? onSettingsChanged = null,
+        LocalizationService? localizationService = null)
     {
         _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
         _onnxClassifier = onnxClassifier ?? throw new ArgumentNullException(nameof(onnxClassifier));
+        _localization = localizationService ?? LocalizationService.Current;
         _openFolderAction = openFolderAction ?? OpenFolderWithShell;
         _onSettingsChanged = onSettingsChanged;
 
         var loaded = _settingsStore.Load();
         _currentTheme = ThemeService.NormalizeThemeName(loaded.Theme);
+        _currentLanguage = LocalizationService.NormalizeLanguageCode(loaded.Language);
         _minAgeHours = Math.Clamp(loaded.TempMinAgeHours, MinAllowedAgeHours, MaxAllowedAgeHours);
         _minAgeHoursInput = _minAgeHours.ToString(CultureInfo.InvariantCulture);
 
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
         SelectDarkThemeCommand = new RelayCommand(() => ApplyTheme(ThemeService.DarkThemeName));
         SelectLightThemeCommand = new RelayCommand(() => ApplyTheme(ThemeService.LightThemeName));
+        ToggleLanguageCommand = new RelayCommand(ToggleLanguage);
+        SelectIndonesianCommand = new RelayCommand(() => ApplyLanguage(LocalizationService.IndonesianCode));
+        SelectEnglishCommand = new RelayCommand(() => ApplyLanguage(LocalizationService.EnglishCode));
         SaveMinAgeCommand = new RelayCommand(SaveMinAgeFromInput);
         OpenConfigFolderCommand = new RelayCommand(OpenConfigFolder);
+
+        _localization.LanguageChanged += OnLanguageChanged;
     }
 
     public RelayCommand ToggleThemeCommand { get; }
     public RelayCommand SelectDarkThemeCommand { get; }
     public RelayCommand SelectLightThemeCommand { get; }
+    public RelayCommand ToggleLanguageCommand { get; }
+    public RelayCommand SelectIndonesianCommand { get; }
+    public RelayCommand SelectEnglishCommand { get; }
     public RelayCommand SaveMinAgeCommand { get; }
     public RelayCommand OpenConfigFolderCommand { get; }
 
@@ -58,11 +71,19 @@ public sealed class SettingsViewModel : ObservableObject
     public string SettingsFilePath => _settingsStore.SettingsPath;
     public bool IsModelLoaded => _onnxClassifier.IsModelLoaded;
     public string OnnxModelStatus => _onnxClassifier.StatusMessage;
-    public string OnnxModelBadgeText => IsModelLoaded ? "AKTIF" : "TIDAK AKTIF";
+    public string OnnxModelBadgeText => IsModelLoaded
+        ? _localization.Get("Str_Settings_BadgeActive", "AKTIF")
+        : _localization.Get("Str_Settings_BadgeInactive", "TIDAK AKTIF");
 
     public bool IsDarkTheme => string.Equals(_currentTheme, ThemeService.DarkThemeName, StringComparison.OrdinalIgnoreCase);
     public bool IsLightTheme => !IsDarkTheme;
-    public string ActiveThemeDisplayText => IsDarkTheme ? "Mode Gelap (Clean Slate)" : "Mode Terang";
+    public string ActiveThemeDisplayText => IsDarkTheme
+        ? _localization.Get("Str_Settings_ThemeDarkDisplay", "Mode Gelap (Clean Slate)")
+        : _localization.Get("Str_Settings_ThemeLightDisplay", "Mode Terang");
+
+    public bool IsIndonesian => string.Equals(_currentLanguage, LocalizationService.IndonesianCode, StringComparison.OrdinalIgnoreCase);
+    public bool IsEnglish => !IsIndonesian;
+    public string ActiveLanguageDisplayText => IsEnglish ? "English" : "Bahasa Indonesia";
 
     public int MinAgeHours
     {
@@ -80,7 +101,7 @@ public sealed class SettingsViewModel : ObservableObject
 
             if (changed)
             {
-                PersistSettings($"Batas umur minimal file sementara disimpan: {clamped} jam.");
+                PersistSettings(_localization.Format("Str_Settings_SavedMinAgeFmt", clamped));
             }
         }
     }
@@ -125,6 +146,37 @@ public sealed class SettingsViewModel : ObservableObject
 
     public bool HasStatusMessage => !string.IsNullOrWhiteSpace(_statusMessage);
 
+    private void ToggleLanguage()
+    {
+        string next = IsIndonesian ? LocalizationService.EnglishCode : LocalizationService.IndonesianCode;
+        ApplyLanguage(next);
+    }
+
+    private void ApplyLanguage(string languageCode)
+    {
+        string normalized = LocalizationService.NormalizeLanguageCode(languageCode);
+        _currentLanguage = normalized;
+        _localization.ApplyLanguage(normalized);
+
+        OnPropertyChanged(nameof(IsIndonesian));
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(ActiveLanguageDisplayText));
+        OnPropertyChanged(nameof(ActiveThemeDisplayText));
+        OnPropertyChanged(nameof(OnnxModelBadgeText));
+
+        PersistSettings(_localization.Format("Str_Settings_SavedLanguageFmt", ActiveLanguageDisplayText));
+    }
+
+    private void OnLanguageChanged(object? sender, string languageCode)
+    {
+        _currentLanguage = LocalizationService.NormalizeLanguageCode(languageCode);
+        OnPropertyChanged(nameof(IsIndonesian));
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(ActiveLanguageDisplayText));
+        OnPropertyChanged(nameof(ActiveThemeDisplayText));
+        OnPropertyChanged(nameof(OnnxModelBadgeText));
+    }
+
     private void ToggleTheme()
     {
         string next = IsDarkTheme ? ThemeService.LightThemeName : ThemeService.DarkThemeName;
@@ -141,7 +193,10 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLightTheme));
         OnPropertyChanged(nameof(ActiveThemeDisplayText));
 
-        PersistSettings($"Tema aktif diubah ke {(IsDarkTheme ? "Mode Gelap" : "Mode Terang")}.");
+        string themeDisplay = IsDarkTheme
+            ? _localization.Get("Str_Settings_ThemeDarkDisplay", "Mode Gelap")
+            : _localization.Get("Str_Settings_ThemeLightDisplay", "Mode Terang");
+        PersistSettings(_localization.Format("Str_Settings_SavedThemeFmt", themeDisplay));
     }
 
     private void SaveMinAgeFromInput()
@@ -149,7 +204,7 @@ public sealed class SettingsViewModel : ObservableObject
         ErrorMessage = string.Empty;
         if (!int.TryParse(_minAgeHoursInput?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
         {
-            ErrorMessage = "Masukkan angka bulat dalam jam (0 sampai 720) untuk umur minimal file sementara.";
+            ErrorMessage = _localization.Get("Str_Settings_InvalidMinAge");
             return;
         }
 
@@ -160,8 +215,8 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(MinAgeHoursInput));
 
         string note = parsed != clamped
-            ? $"Nilai disesuaikan ke batas yang diizinkan ({clamped} jam) dan disimpan."
-            : $"Batas umur minimal file sementara disimpan: {clamped} jam.";
+            ? _localization.Format("Str_Settings_ClampedMinAgeFmt", clamped)
+            : _localization.Format("Str_Settings_SavedMinAgeFmt", clamped);
         PersistSettings(note);
     }
 
@@ -173,6 +228,7 @@ public sealed class SettingsViewModel : ObservableObject
             _settingsStore.Save(new AppSettings
             {
                 Theme = _currentTheme,
+                Language = _currentLanguage,
                 TempMinAgeHours = _minAgeHours,
                 PreferRecycleBinForConfirm = true
             });
@@ -181,7 +237,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Gagal menyimpan pengaturan ke disk: {ex.Message}";
+            ErrorMessage = _localization.Format("Str_Settings_SaveFailedFmt", ex.Message);
         }
     }
 
@@ -192,11 +248,11 @@ public sealed class SettingsViewModel : ObservableObject
         {
             Directory.CreateDirectory(_settingsStore.AppDataDirectory);
             _openFolderAction(_settingsStore.AppDataDirectory);
-            StatusMessage = $"Membuka folder konfigurasi: {_settingsStore.AppDataDirectory}";
+            StatusMessage = _localization.Format("Str_Settings_OpenFolderStatusFmt", _settingsStore.AppDataDirectory);
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Gagal membuka folder konfigurasi: {ex.Message}";
+            ErrorMessage = _localization.Format("Str_Settings_OpenFolderFailedFmt", ex.Message);
         }
     }
 

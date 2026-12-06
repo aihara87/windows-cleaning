@@ -9,11 +9,11 @@
         <StackPanel MaxWidth="980">
             <!-- Header -->
             <StackPanel Margin="0,0,0,18">
-                <TextBlock Text="Pengaturan"
+                <TextBlock Text="{DynamicResource Str_Settings_Title}"
                            FontSize="22"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Text="Sesuaikan tema tampilan, batas umur minimal file sementara, perilaku penghapusan aman, dan lokasi berkas konfigurasi lokal."
+                <TextBlock Text="{DynamicResource Str_Settings_Subtitle}"
                            Margin="0,4,0,0"
                            FontSize="12"
                            TextWrapping="Wrap"
@@ -39,7 +39,7 @@
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
                     Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Periksa Pengaturan"
+                    <TextBlock Text="{DynamicResource Str_Settings_ErrorTitle}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -51,30 +51,30 @@
                 </StackPanel>
             </Border>
 
-            <!-- Section 1: Theme Toggle (Gelap / Terang) -->
+            <!-- Section 1: Display Language Toggle (Bahasa Indonesia / English) -->
             <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,16">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <Button Content="Gelap"
-                                Command="{Binding SelectDarkThemeCommand}"
+                        <Button Content="{DynamicResource Str_Settings_LangIndonesian}"
+                                Command="{Binding SelectIndonesianCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
-                                IsEnabled="{Binding IsLightTheme}"
+                                IsEnabled="{Binding IsEnglish}"
                                 Margin="0,0,8,0"
-                                automation:AutomationProperties.Name="Aktifkan Tema Gelap" />
-                        <Button Content="Terang"
-                                Command="{Binding SelectLightThemeCommand}"
+                                automation:AutomationProperties.Name="Bahasa Indonesia" />
+                        <Button Content="{DynamicResource Str_Settings_LangEnglish}"
+                                Command="{Binding SelectEnglishCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
-                                IsEnabled="{Binding IsDarkTheme}"
+                                IsEnabled="{Binding IsIndonesian}"
                                 Margin="0,0,8,0"
-                                automation:AutomationProperties.Name="Aktifkan Tema Terang" />
-                        <Button Content="Ganti Tema (Gelap / Terang)"
-                                Command="{Binding ToggleThemeCommand}"
+                                automation:AutomationProperties.Name="English" />
+                        <Button Content="{DynamicResource Str_Settings_ToggleLanguage}"
+                                Command="{Binding ToggleLanguageCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}"
-                                automation:AutomationProperties.Name="Ganti Tema Gelap atau Terang" />
+                                automation:AutomationProperties.Name="{DynamicResource Str_Settings_ToggleLanguage}" />
                     </StackPanel>
 
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Tema Tampilan"
+                        <TextBlock Text="{DynamicResource Str_Settings_LanguageTitle}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -82,20 +82,61 @@
                                    FontSize="12"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}">
-                            <Run Text="Tema aktif saat ini: " />
-                            <Run Text="{Binding ActiveThemeDisplayText, Mode=OneWay}"
+                            <Run Text="{DynamicResource Str_Settings_LanguageActivePrefix}" />
+                            <Run Text="{Binding ActiveLanguageDisplayText, Mode=OneWay}"
                                  FontWeight="SemiBold"
                                  Foreground="{DynamicResource AccentTextBrush}" />
-                            <Run Text=". Perubahan diterapkan seketika ke seluruh halaman." />
+                            <Run Text="{DynamicResource Str_Settings_LanguageActiveSuffix}" />
                         </TextBlock>
                     </StackPanel>
                 </DockPanel>
             </Border>
 
-            <!-- Section 2: Safety & Temp Age Policy -->
+            <!-- Section 2: Theme Toggle (Gelap / Terang) -->
+            <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Content="{DynamicResource Str_Settings_ThemeDark}"
+                                Command="{Binding SelectDarkThemeCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                IsEnabled="{Binding IsLightTheme}"
+                                Margin="0,0,8,0"
+                                automation:AutomationProperties.Name="{DynamicResource Str_Settings_ThemeDark}" />
+                        <Button Content="{DynamicResource Str_Settings_ThemeLight}"
+                                Command="{Binding SelectLightThemeCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                IsEnabled="{Binding IsDarkTheme}"
+                                Margin="0,0,8,0"
+                                automation:AutomationProperties.Name="{DynamicResource Str_Settings_ThemeLight}" />
+                        <Button Content="{DynamicResource Str_Settings_ToggleTheme}"
+                                Command="{Binding ToggleThemeCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                automation:AutomationProperties.Name="{DynamicResource Str_Settings_ToggleTheme}" />
+                    </StackPanel>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Str_Settings_ThemeTitle}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}">
+                            <Run Text="{DynamicResource Str_Settings_ThemeActivePrefix}" />
+                            <Run Text="{Binding ActiveThemeDisplayText, Mode=OneWay}"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AccentTextBrush}" />
+                            <Run Text="{DynamicResource Str_Settings_ThemeActiveSuffix}" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Section 3: Safety & Temp Age Policy -->
             <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Kebijakan Keamanan Pembersihan"
+                    <TextBlock Text="{DynamicResource Str_Settings_PolicyTitle}"
                                FontSize="15"
                                FontWeight="SemiBold"
                                Margin="0,0,0,12"
@@ -109,13 +150,13 @@
 
                         <StackPanel Grid.Column="0" Margin="0,0,16,0">
                             <Label Target="{Binding ElementName=MinAgeHoursTextBox}"
-                                   Content="Umur minimal file sementara (min_age_hours, dalam jam)"
+                                   Content="{DynamicResource Str_Settings_MinAgeLabel}"
                                    Padding="0"
                                    FontFamily="{StaticResource UiFontFamily}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="Berkas di folder Temp yang lebih baru dari batas ini akan dilewati agar tidak mengganggu aplikasi atau installer yang sedang berjalan. Rentang: 0 sampai 720 jam (default 24 jam)."
+                            <TextBlock Text="{DynamicResource Str_Settings_MinAgeDesc}"
                                        Margin="0,4,0,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -128,12 +169,12 @@
                                      Text="{Binding MinAgeHoursInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Width="84"
                                      Margin="0,0,8,0"
-                                     automation:AutomationProperties.Name="Umur minimal file sementara dalam jam">
+                                     automation:AutomationProperties.Name="{DynamicResource Str_Settings_MinAgeLabel}">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Return" Command="{Binding SaveMinAgeCommand}" />
                                 </TextBox.InputBindings>
                             </TextBox>
-                            <Button Content="Simpan"
+                            <Button Content="{DynamicResource Str_Common_Save}"
                                     Command="{Binding SaveMinAgeCommand}"
                                     Style="{StaticResource PrimaryButtonStyle}" />
                         </StackPanel>
@@ -143,11 +184,11 @@
                             BorderThickness="0,1,0,0"
                             Padding="0,12,0,0">
                         <StackPanel>
-                            <TextBlock Text="Kebijakan Penghapusan Item Review"
+                            <TextBlock Text="{DynamicResource Str_Settings_ReviewPolicyTitle}"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="Item Perlu Persetujuan dan folder hasil Deteksi AI selalu dikirim ke Recycle Bin agar dapat dipulihkan jika dibutuhkan."
+                            <TextBlock Text="{DynamicResource Str_Settings_ReviewPolicyDesc}"
                                        Margin="0,4,0,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -157,7 +198,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Section 3: Local ONNX AI Model Status -->
+            <!-- Section 4: Local ONNX AI Model Status -->
             <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,16">
                 <DockPanel>
                     <Border DockPanel.Dock="Right"
@@ -186,7 +227,7 @@
                     </Border>
 
                     <StackPanel>
-                        <TextBlock Text="Status Model ONNX Lokal"
+                        <TextBlock Text="{DynamicResource Str_Settings_OnnxTitle}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -195,7 +236,7 @@
                                    FontSize="12.5"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock Text="Inferensi dijalankan 100% lokal di perangkat tanpa telemetri dan tetap berada di bawah kendali Hard Blocklist Lapis 1."
+                        <TextBlock Text="{DynamicResource Str_Settings_OnnxDesc}"
                                    Margin="0,4,0,0"
                                    FontSize="11.5"
                                    TextWrapping="Wrap"
@@ -204,22 +245,22 @@
                 </DockPanel>
             </Border>
 
-            <!-- Section 4: Local Configuration Directory -->
+            <!-- Section 5: Local Configuration Directory -->
             <Border Style="{StaticResource CardPanelStyle}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="Buka Folder Konfigurasi"
+                            Content="{DynamicResource Str_Settings_OpenConfigFolder}"
                             Command="{Binding OpenConfigFolderCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             VerticalAlignment="Center"
                             Margin="16,0,0,0" />
 
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Folder Konfigurasi &amp; Data Lokal"
+                        <TextBlock Text="{DynamicResource Str_Settings_ConfigFolderTitle}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Menyimpan settings.json, user_overrides.json, dan folder logs audit pembersihan."
+                        <TextBlock Text="{DynamicResource Str_Settings_ConfigFolderDesc}"
                                    Margin="0,4,0,4"
                                    FontSize="12"
                                    TextWrapping="Wrap"

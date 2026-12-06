@@ -24,7 +24,7 @@ Sidebar ramping di kiri (dapat diperkecil dengan tombol hamburger yang menjaga l
 4. **`Deteksi AI`**: Daftar folder zona abu-abu hasil `classifier.onnx`, menampilkan skor confidence, top-3 alasan pemicu, dan aksi `Tandai Aman Permanen` / `Jangan Hapus` (menyimpan ke `user_overrides.json`).
 5. **`Dilindungi`**: Daftar transparan seluruh path yang dikunci Hard Blocklist + daftar pengecualian pribadi user (read-only untuk blocklist sistem, dapat dihapus untuk override user).
 6. **`Riwayat Log`**: Daftar hasil simulasi & pembersihan sebelumnya (waktu, ruang bebas nyata, jumlah item berhasil/di-skip, tombol buka file log JSON).
-7. **`Pengaturan`**: Toggle tema `Gelap / Terang`, umur minimal file temp (`min_age_hours`, default 24 jam), mode default hapus item review (`Recycle Bin`), status model ONNX lokal, dan tombol buka folder konfigurasi.
+7. **`Pengaturan`**: Toggle bahasa tampilan `Bahasa Indonesia / English` (beralih langsung di seluruh halaman via `ResourceDictionary`), toggle tema `Gelap / Terang`, umur minimal file temp (`min_age_hours`, default 24 jam), status model ONNX lokal, dan tombol buka folder konfigurasi.
 
 ## 3. State Wajib & Aksesibilitas (R-27, R-32, R-39)
 

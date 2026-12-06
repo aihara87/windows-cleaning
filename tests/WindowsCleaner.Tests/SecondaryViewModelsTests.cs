@@ -867,8 +867,25 @@ public sealed class SecondaryViewModelsTests
                     view.UpdateLayout();
                 }
 
-                // Restore Dark theme so subsequent tests see clean defaults.
+                // Restore Dark theme and test live language toggle (Indonesian -> English -> Indonesian) across all 7 views.
                 mainVm.SettingsViewModel.SelectDarkThemeCommand.Execute(null);
+
+                mainVm.SettingsViewModel.SelectEnglishCommand.Execute(null);
+                Assert.True(mainVm.SettingsViewModel.IsEnglish);
+                Assert.Equal("Summary", mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan).Title);
+                Assert.Equal("Settings", Application.Current.Resources["Str_Settings_Title"] as string);
+                foreach (var view in views)
+                {
+                    view.Measure(new Size(1160, 740));
+                    view.Arrange(new Rect(0, 0, 1160, 740));
+                    view.UpdateLayout();
+                }
+
+                mainVm.SettingsViewModel.SelectIndonesianCommand.Execute(null);
+                Assert.True(mainVm.SettingsViewModel.IsIndonesian);
+                Assert.Equal("Ringkasan", mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan).Title);
+                Assert.Equal("Pengaturan", Application.Current.Resources["Str_Settings_Title"] as string);
+
                 window.Close();
             }
             catch (Exception ex)
@@ -1010,6 +1027,67 @@ public sealed class SecondaryViewModelsTests
 
             // Both are visible in Deteksi AI so user can inspect and mark Protected or Safe.
             Assert.Contains(mainVm.AiDetectionViewModel.Items, i => i.Path.Equals(cleanCacheDir, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            CleanupDirectory(tempRoot);
+        }
+    }
+
+    [Fact]
+    public void LocalizationCatalogs_IdAndEn_HaveExactKeyParity_NoEmptyValues_AndNoEmDashes()
+    {
+        string repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        string idPath = Path.Combine(repoRoot, "src", "WindowsCleaner.App", "Localization", "Strings.id.xaml");
+        string enPath = Path.Combine(repoRoot, "src", "WindowsCleaner.App", "Localization", "Strings.en.xaml");
+
+        Assert.True(File.Exists(idPath), $"Missing {idPath}");
+        Assert.True(File.Exists(enPath), $"Missing {enPath}");
+
+        var idDoc = System.Xml.Linq.XDocument.Load(idPath);
+        var enDoc = System.Xml.Linq.XDocument.Load(enPath);
+        System.Xml.Linq.XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        var idMap = idDoc.Root!.Elements().ToDictionary(e => e.Attribute(xNs + "Key")!.Value, e => e.Value);
+        var enMap = enDoc.Root!.Elements().ToDictionary(e => e.Attribute(xNs + "Key")!.Value, e => e.Value);
+
+        Assert.Equal(idMap.Count, enMap.Count);
+        foreach (var kv in idMap)
+        {
+            Assert.True(enMap.ContainsKey(kv.Key), $"Missing English key: {kv.Key}");
+            Assert.False(string.IsNullOrWhiteSpace(kv.Value), $"Empty Indonesian value: {kv.Key}");
+            Assert.False(string.IsNullOrWhiteSpace(enMap[kv.Key]), $"Empty English value: {kv.Key}");
+            Assert.DoesNotContain('\u2014', kv.Value);
+            Assert.DoesNotContain('\u2014', enMap[kv.Key]);
+        }
+    }
+
+    [Fact]
+    public void SettingsViewModel_LanguageToggle_PersistsToDisk_AndAppliesViaLocalizationService()
+    {
+        string tempRoot = CreateTempDirectory();
+        try
+        {
+            var settingsStore = new AppSettingsStore(Path.Combine(tempRoot, "settings.json"));
+            var themeService = new ThemeService();
+            var locService = new LocalizationService();
+            using var onnx = OnnxFolderClassifier.TryCreate(string.Empty, string.Empty);
+
+            var vm = new SettingsViewModel(themeService, settingsStore, onnx, localizationService: locService);
+            Assert.True(vm.IsIndonesian);
+            Assert.Equal("id", locService.CurrentLanguage);
+
+            vm.SelectEnglishCommand.Execute(null);
+            Assert.True(vm.IsEnglish);
+            Assert.Equal("en", locService.CurrentLanguage);
+            Assert.Equal("English", vm.ActiveLanguageDisplayText);
+            Assert.Equal("en", settingsStore.Load().Language);
+
+            vm.ToggleLanguageCommand.Execute(null);
+            Assert.True(vm.IsIndonesian);
+            Assert.Equal("id", locService.CurrentLanguage);
+            Assert.Equal("Bahasa Indonesia", vm.ActiveLanguageDisplayText);
+            Assert.Equal("id", settingsStore.Load().Language);
         }
         finally
         {

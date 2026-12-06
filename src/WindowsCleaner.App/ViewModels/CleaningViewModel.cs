@@ -66,30 +66,32 @@ public sealed class CategoryGroupViewModel : ObservableObject
     public int ItemCount => Group.Items.Count;
 
     public string ItemCountText => Group.Method == ExecutionMethod.OfficialCli && Group.Items.Count == 0
-        ? "Perintah resmi Windows"
+        ? LocalizationService.Current.Get("Str_Cleaning_MethodOfficialCli", "Perintah resmi Windows")
         : Group.Items.Count > 0 && Group.Items.All(i => i.PreserveRootDirectory)
-            ? $"{Group.Items.Count.ToString("N0", CultureInfo.InvariantCulture)} folder"
-            : $"{Group.Items.Count.ToString("N0", CultureInfo.InvariantCulture)} berkas";
+            ? LocalizationService.Current.Format("Str_Common_FoldersUnit", Group.Items.Count.ToString("N0", CultureInfo.InvariantCulture))
+            : LocalizationService.Current.Format("Str_Common_FilesUnit", Group.Items.Count.ToString("N0", CultureInfo.InvariantCulture));
 
-    public string ZoneLabel => Zone == SafetyZone.Safe ? "AMAN" : "PERSETUJUAN";
+    public string ZoneLabel => Zone == SafetyZone.Safe
+        ? LocalizationService.Current.Get("Str_Common_ZoneSafe", "AMAN")
+        : LocalizationService.Current.Get("Str_Common_ZoneConfirm", "PERSETUJUAN");
 
     public string MethodLabel => Method switch
     {
-        ExecutionMethod.SafeDirectDelete => "Hapus Langsung Aman",
-        ExecutionMethod.RecycleBin => "Kirim ke Recycle Bin",
-        ExecutionMethod.ServiceGuardedDelete => "Penjaga Layanan Windows",
-        ExecutionMethod.OfficialCli => "Perintah Resmi Windows",
-        _ => "Dilindungi"
+        ExecutionMethod.SafeDirectDelete => LocalizationService.Current.Get("Str_Cleaning_MethodDirect", "Hapus Langsung Aman"),
+        ExecutionMethod.RecycleBin => LocalizationService.Current.Get("Str_Cleaning_MethodRecycleBin", "Recycle Bin"),
+        ExecutionMethod.ServiceGuardedDelete => LocalizationService.Current.Get("Str_Cleaning_MethodServiceGuarded", "Pembersihan Terjaga Layanan"),
+        ExecutionMethod.OfficialCli => LocalizationService.Current.Get("Str_Cleaning_MethodOfficialCli", "Perintah Resmi Windows"),
+        _ => LocalizationService.Current.Get("Str_Common_ZoneProtected", "Dilindungi")
     };
 
     public string LockStatusText => RequiresElevationToSelect
-        ? "Perlu Administrator"
+        ? LocalizationService.Current.Get("Str_Common_AdminRequiredBadge", "PERLU ADMIN")
         : string.Empty;
 
     public string RunningProcessWarning { get; }
     public bool HasRunningProcessWarning => !string.IsNullOrWhiteSpace(RunningProcessWarning);
     public bool HasSubfolders => Subfolders.Count > 0;
-    public string EmptyCategoryMessage => "Tidak ada sampah terdeteksi di kategori ini.";
+    public string EmptyCategoryMessage => LocalizationService.Current.Get("Str_Cleaning_EmptyCategory", "Tidak ada item ditemukan di kategori ini.");
 
     public ObservableCollection<SubfolderBreakdownItem> Subfolders { get; }
     public RelayCommand ToggleExpandCommand { get; }
@@ -356,7 +358,10 @@ public sealed class CleaningViewModel : ObservableObject, IDisposable
     }
 
     public string ScanProgressSummary =>
-        $"{FilesScanned.ToString("N0", CultureInfo.InvariantCulture)} berkas diperiksa ({ByteSizeFormatter.Format(BytesScanned)})";
+        LocalizationService.Current.Format(
+            "Str_Overview_ScanProgressFmt",
+            FilesScanned.ToString("N0", CultureInfo.InvariantCulture),
+            ByteSizeFormatter.Format(BytesScanned));
 
     public string CleanProgressText
     {
@@ -411,8 +416,8 @@ public sealed class CleaningViewModel : ObservableObject, IDisposable
     public string SelectedBytesText => ByteSizeFormatter.Format(SelectedBytes);
 
     public string CleanButtonText => SelectedBytes > 0
-        ? $"Bersihkan ({SelectedBytesText})"
-        : "Bersihkan Terpilih";
+        ? LocalizationService.Current.Format("Str_Cleaning_CleanButtonFmt", SelectedBytesText)
+        : LocalizationService.Current.Get("Str_Cleaning_CleanButtonEmpty", "Bersihkan (0 B)");
 
     public long LockedAdminBytes
     {
@@ -1035,6 +1040,12 @@ public sealed class CleaningViewModel : ObservableObject, IDisposable
         _cleanCts?.Cancel();
         _cleanCts?.Dispose();
         _cleanCts = null;
+    }
+
+    public void RefreshLocalizedLabels()
+    {
+        OnPropertyChanged(nameof(ScanProgressSummary));
+        OnPropertyChanged(nameof(CleanButtonText));
     }
 
     private void CloseDialogs()

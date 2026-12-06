@@ -11,21 +11,21 @@
             <!-- Header -->
             <DockPanel Margin="0,0,0,16">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Buka Folder Log"
+                    <Button Content="{DynamicResource Str_Audit_OpenFolder}"
                             Command="{Binding OpenLogFolderCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="0,0,8,0" />
-                    <Button Content="Muat Ulang"
+                    <Button Content="{DynamicResource Str_Common_Refresh}"
                             Command="{Binding RefreshCommand}"
                             Style="{StaticResource PrimaryButtonStyle}" />
                 </StackPanel>
 
                 <StackPanel>
-                    <TextBlock Text="Riwayat Log"
+                    <TextBlock Text="{DynamicResource Str_Audit_Title}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="Catatan audit JSON untuk setiap Simulasi (Dry-Run) dan pembersihan nyata, diurutkan dari yang terbaru."
+                    <TextBlock Text="{DynamicResource Str_Audit_Subtitle}"
                                Margin="0,4,16,0"
                                FontSize="12"
                                TextWrapping="Wrap"
@@ -53,13 +53,13 @@
                     Margin="0,0,0,16">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="Coba Lagi"
+                            Content="{DynamicResource Str_Common_Retry}"
                             Command="{Binding RefreshCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             VerticalAlignment="Center"
                             Margin="12,0,0,0" />
                     <StackPanel>
-                        <TextBlock Text="Gagal Memuat atau Membuka Log"
+                        <TextBlock Text="{DynamicResource Str_Audit_ErrorTitle}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -77,7 +77,7 @@
                     Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"
                     Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Memuat Riwayat Log Audit..."
+                    <TextBlock Text="{DynamicResource Str_Audit_LoadingTitle}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                Margin="0,0,0,8"
@@ -93,7 +93,7 @@
                     Padding="22"
                     Margin="0,0,0,16">
                 <StackPanel MaxWidth="660" HorizontalAlignment="Left">
-                    <TextBlock Text="Belum Ada Riwayat Log Pembersihan"
+                    <TextBlock Text="{DynamicResource Str_Audit_EmptyTitle}"
                                FontSize="16"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -101,14 +101,14 @@
                                FontSize="13"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TextSecondaryBrush}"
-                               Text="Setiap kali Anda menjalankan Simulasi (Dry-Run) atau pembersihan, laporan audit JSON terstruktur akan tercatat otomatis di sini." />
+                               Text="{DynamicResource Str_Audit_EmptyDesc}" />
                     <TextBlock Text="{Binding LogDirectory}"
                                Style="{StaticResource MonoTextStyle}"
                                FontSize="11.5"
                                Margin="0,0,0,14"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <Button Content="Buka Halaman Pembersihan"
+                    <Button Content="{DynamicResource Str_Audit_GoToCleaning}"
                             Command="{Binding GoToCleaningCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             HorizontalAlignment="Left" />
@@ -124,7 +124,7 @@
                                FontSize="12"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Text="Riwayat Eksekusi Tersimpan"
+                    <TextBlock Text="{DynamicResource Str_Audit_ListTitle}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -202,7 +202,7 @@
                                     </StackPanel>
 
                                     <Button Grid.Column="2"
-                                            Content="Buka File Log"
+                                            Content="{DynamicResource Str_Audit_OpenFile}"
                                             Command="{Binding DataContext.OpenLogFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"
                                             Style="{StaticResource SecondaryButtonStyle}"

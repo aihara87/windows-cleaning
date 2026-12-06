@@ -180,7 +180,7 @@
                             BorderBrush="{DynamicResource SafeForegroundBrush}"
                             Visibility="{Binding IsElevated, Converter={StaticResource BoolToVisibility}}"
                             Margin="0,0,10,0">
-                        <TextBlock Text="ADMINISTRATOR"
+                        <TextBlock Text="{DynamicResource Str_Common_ModeAdmin}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource SafeForegroundBrush}" />
@@ -191,13 +191,13 @@
                             BorderBrush="{DynamicResource ConfirmForegroundBrush}"
                             Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}"
                             Margin="0,0,10,0">
-                        <TextBlock Text="MODE STANDAR"
+                        <TextBlock Text="{DynamicResource Str_Common_ModeStandard}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ConfirmForegroundBrush}" />
                     </Border>
 
-                    <Button Content="Jalankan sebagai Admin"
+                    <Button Content="{DynamicResource Str_Common_RunAsAdmin}"
                             Command="{Binding ElevateAdminCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}"
@@ -205,14 +205,14 @@
                             Padding="10,5"
                             MinHeight="30" />
 
-                    <Button Content="Pindai Drive C:"
+                    <Button Content="{Binding OverviewViewModel.ScanButtonText}"
                             Command="{Binding StartFullScanCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVisibility}}"
                             Padding="12,5"
                             MinHeight="30" />
 
-                    <Button Content="Batalkan Pindai"
+                    <Button Content="{DynamicResource Str_Common_CancelScan}"
                             Command="{Binding CancelScanCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"

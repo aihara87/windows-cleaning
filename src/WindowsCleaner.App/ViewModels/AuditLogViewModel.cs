@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using WindowsCleaner.App.Helpers;
+using WindowsCleaner.App.Services;
 using WindowsCleaner.Core.Logging;
 
 namespace WindowsCleaner.App.ViewModels;
@@ -21,10 +22,18 @@ public sealed class AuditLogItemViewModel : ObservableObject
         FailedCount = header.FailedCount;
 
         TimestampText = header.TimestampUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-        ModeBadgeText = header.IsDryRun ? "SIMULASI (DRY-RUN)" : "PEMBERSIHAN";
+        ModeBadgeText = header.IsDryRun
+            ? LocalizationService.Current.Get("Str_Audit_ModeDryRun", "SIMULASI")
+            : LocalizationService.Current.Get("Str_Audit_ModeReal", "PEMBERSIHAN");
         BytesFreedText = ByteSizeFormatter.Format(header.TotalBytesFreed);
-        BytesFreedLabel = header.IsDryRun ? "Perkiraan bebas" : "Ruang dibebaskan";
-        CountsSummaryText = $"Berhasil: {header.SucceededCount} | Dilewati: {header.SkippedCount} | Gagal: {header.FailedCount}";
+        BytesFreedLabel = header.IsDryRun
+            ? LocalizationService.Current.Get("Str_Audit_FreedLabelDryRun", "Perkiraan bebas")
+            : LocalizationService.Current.Get("Str_Audit_FreedLabelReal", "Ruang dibebaskan");
+        CountsSummaryText = LocalizationService.Current.Format(
+            "Str_Audit_CountsSummaryFmt",
+            header.SucceededCount,
+            header.SkippedCount,
+            header.FailedCount);
     }
 
     public AuditLogHeader Header { get; }
@@ -125,7 +134,8 @@ public sealed class AuditLogViewModel : ObservableObject
     public bool HasStatusMessage => !string.IsNullOrWhiteSpace(_statusMessage);
     public bool HasLogs => Logs.Count > 0;
     public bool ShowEmptyState => !IsLoading && !HasError && Logs.Count == 0;
-    public string LogCountText => $"{Logs.Count.ToString("N0", CultureInfo.InvariantCulture)} berkas log";
+    public string LogCountText =>
+        LocalizationService.Current.Format("Str_Audit_CountFmt", Logs.Count.ToString("N0", CultureInfo.InvariantCulture));
 
     public void Refresh()
     {

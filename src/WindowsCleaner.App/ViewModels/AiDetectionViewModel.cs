@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using WindowsCleaner.App.Helpers;
+using WindowsCleaner.App.Services;
 using WindowsCleaner.Core.Ml;
 using WindowsCleaner.Core.Models;
 using WindowsCleaner.Core.Rules;
@@ -184,7 +185,8 @@ public sealed class AiDetectionViewModel : ObservableObject
     public bool HasItems => Items.Count > 0;
     public bool ShowPreScanEmptyState => !HasScanned && !IsScanning && !HasError;
     public bool ShowNoResultsEmptyState => HasScanned && !IsScanning && !HasError && Items.Count == 0;
-    public string SummaryCountText => $"{Items.Count.ToString("N0", CultureInfo.InvariantCulture)} folder menunggu tinjauan";
+    public string SummaryCountText =>
+        LocalizationService.Current.Format("Str_Ai_SummaryCountFmt", Items.Count.ToString("N0", CultureInfo.InvariantCulture));
 
     public void SetScanningState(bool isScanning, string currentPath = "")
     {

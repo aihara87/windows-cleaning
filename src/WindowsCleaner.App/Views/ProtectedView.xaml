@@ -11,17 +11,17 @@
             <!-- Header -->
             <DockPanel Margin="0,0,0,16">
                 <Button DockPanel.Dock="Right"
-                        Content="Muat Ulang Daftar"
+                        Content="{DynamicResource Str_Protected_RefreshList}"
                         Command="{Binding RefreshCommand}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         VerticalAlignment="Center" />
 
                 <StackPanel>
-                    <TextBlock Text="Dilindungi"
+                    <TextBlock Text="{DynamicResource Str_Protected_Title}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="Daftar transparan jalur yang dikunci permanen oleh Hard Blocklist sistem serta pengecualian pribadi dari user_overrides.json."
+                    <TextBlock Text="{DynamicResource Str_Protected_Subtitle}"
                                Margin="0,4,16,0"
                                FontSize="12"
                                TextWrapping="Wrap"
@@ -48,7 +48,7 @@
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
                     Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Peringatan Daftar Perlindungan"
+                    <TextBlock Text="{DynamicResource Str_Protected_ErrorTitle}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -71,11 +71,11 @@
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource AccentTextBrush}" />
                         <StackPanel>
-                            <TextBlock Text="Pengecualian Pribadi Pengguna"
+                            <TextBlock Text="{DynamicResource Str_Protected_UserOverridesTitle}"
                                        FontSize="15"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="Keputusan folder yang Anda simpan melalui Deteksi AI. Anda dapat menghapus pengecualian pribadi kapan saja."
+                            <TextBlock Text="{DynamicResource Str_Protected_UserOverridesDesc}"
                                        Margin="0,3,12,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -90,7 +90,7 @@
                             CornerRadius="5"
                             Padding="14,12"
                             Visibility="{Binding HasUserOverrides, Converter={StaticResource InverseBoolToVisibility}}">
-                        <TextBlock Text="Belum ada pengecualian pribadi pengguna. Tandai folder di halaman Deteksi AI sebagai Jangan Hapus atau Aman Permanen untuk menampilkannya di sini."
+                        <TextBlock Text="{DynamicResource Str_Protected_UserOverridesEmpty}"
                                    FontSize="12.5"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -108,7 +108,7 @@
                                         Margin="0,0,0,8">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right"
-                                                Content="Hapus Pengecualian"
+                                                Content="{DynamicResource Str_Protected_RemoveOverride}"
                                                 Command="{Binding DataContext.RemoveOverrideCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}"
                                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -170,7 +170,7 @@
                                    Foreground="{DynamicResource ProtectedForegroundBrush}" />
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Hard Blocklist Sistem (Hanya Baca)"
+                                <TextBlock Text="{DynamicResource Str_Protected_BlocklistTitle}"
                                            FontSize="15"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -178,13 +178,13 @@
                                         Background="{DynamicResource ProtectedBackgroundBrush}"
                                         BorderBrush="{DynamicResource ProtectedForegroundBrush}"
                                         Margin="10,0,0,0">
-                                    <TextBlock Text="TERKUNCI PERMANEN"
+                                    <TextBlock Text="{DynamicResource Str_Common_LockedPermanent}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ProtectedForegroundBrush}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Jalur sistem, aplikasi terpasang, folder pribadi, dan kredensial di bawah ini selalu dilindungi pada Lapis 1 dan tidak dapat dihapus atau ditimpa."
+                            <TextBlock Text="{DynamicResource Str_Protected_BlocklistDesc}"
                                        Margin="0,4,12,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -207,7 +207,7 @@
                                                 Background="{DynamicResource ProtectedBackgroundBrush}"
                                                 BorderBrush="{DynamicResource ProtectedForegroundBrush}"
                                                 Margin="10,0,0,0">
-                                            <TextBlock Text="DILARANG"
+                                            <TextBlock Text="{DynamicResource Str_Common_ZoneProtected}"
                                                        FontSize="10"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource ProtectedForegroundBrush}" />

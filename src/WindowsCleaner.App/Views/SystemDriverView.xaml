@@ -13,22 +13,22 @@
                 <!-- Header -->
                 <DockPanel Margin="0,0,0,16">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="Analisis Sistem &amp; Driver"
+                        <Button Content="{DynamicResource Str_System_AnalyzeButton}"
                                 Command="{Binding AnalyzeCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 Visibility="{Binding IsBusy, Converter={StaticResource InverseBoolToVisibility}}" />
-                        <Button Content="Batalkan"
+                        <Button Content="{DynamicResource Str_Common_CancelOperation}"
                                 Command="{Binding CancelOperationCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
 
                     <StackPanel>
-                        <TextBlock Text="Sistem &amp; Driver"
+                        <TextBlock Text="{DynamicResource Str_System_Title}"
                                    FontSize="22"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Pembersihan komponen sistem melalui perintah resmi Windows (pnputil, DISM, dan wevtutil) tanpa menyentuh file sistem secara langsung."
+                        <TextBlock Text="{DynamicResource Str_System_Subtitle}"
                                    Margin="0,4,16,0"
                                    FontSize="12"
                                    TextWrapping="Wrap"
@@ -44,17 +44,17 @@
                         Margin="0,0,0,16">
                     <DockPanel>
                         <Button DockPanel.Dock="Right"
-                                Content="Mulai Ulang sebagai Administrator"
+                                Content="{DynamicResource Str_Common_RestartAsAdmin}"
                                 Command="{Binding ElevateAdminCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 VerticalAlignment="Center"
                                 Margin="12,0,0,0" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Hak Administrator Diperlukan untuk Eksekusi Sistem"
+                            <TextBlock Text="{DynamicResource Str_System_AdminBannerTitle}"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ConfirmForegroundBrush}" />
-                            <TextBlock Text="Anda tetap dapat menjalankan Simulasi (Dry-Run). Untuk menghapus driver lama, menjalankan DISM WinSxS, atau membersihkan Event Log, mulai ulang aplikasi sebagai Administrator."
+                            <TextBlock Text="{DynamicResource Str_System_AdminBannerDesc}"
                                        Margin="0,3,0,0"
                                        FontSize="12"
                                        TextWrapping="Wrap"
@@ -71,13 +71,13 @@
                         Margin="0,0,0,16">
                     <DockPanel>
                         <Button DockPanel.Dock="Right"
-                                Content="Coba Lagi"
+                                Content="{DynamicResource Str_Common_Retry}"
                                 Command="{Binding AnalyzeCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 VerticalAlignment="Center"
                                 Margin="12,0,0,0" />
                         <StackPanel>
-                            <TextBlock Text="Operasi Sistem Terhenti"
+                            <TextBlock Text="{DynamicResource Str_System_ErrorTitle}"
                                        FontSize="13"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -97,10 +97,10 @@
                     <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right"
-                                    Content="Batalkan"
+                                    Content="{DynamicResource Str_Common_CancelOperation}"
                                     Command="{Binding CancelOperationCommand}"
                                     Style="{StaticResource SecondaryButtonStyle}" />
-                            <TextBlock Text="Sedang Menjalankan Perintah Resmi Windows..."
+                            <TextBlock Text="{DynamicResource Str_System_BusyTitle}"
                                        FontSize="15"
                                        FontWeight="SemiBold"
                                        VerticalAlignment="Center"
@@ -122,7 +122,7 @@
                         Padding="22"
                         Margin="0,0,0,16">
                     <StackPanel MaxWidth="660" HorizontalAlignment="Left">
-                        <TextBlock Text="Belum Ada Analisis Sistem &amp; Driver"
+                        <TextBlock Text="{DynamicResource Str_System_EmptyTitle}"
                                    FontSize="16"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -130,8 +130,8 @@
                                    FontSize="13"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
-                                   Text="Analisis ini akan memeriksa paket driver lama duplikat melalui pnputil dan WMI, membaca ukuran Component Store WinSxS melalui DISM, serta mendata Event Logs non-keamanan berukuran 1 MB ke atas (channel Security selalu dikecualikan)." />
-                        <Button Content="Mulai Analisis Sistem &amp; Driver"
+                                   Text="{DynamicResource Str_System_EmptyDesc}" />
+                        <Button Content="{DynamicResource Str_System_StartAnalyzeButton}"
                                 Command="{Binding AnalyzeCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 HorizontalAlignment="Left" />
@@ -145,18 +145,18 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,10">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="Simulasi Hapus Driver"
+                                    <Button Content="{DynamicResource Str_System_SimDrivers}"
                                             Command="{Binding SimulateDriversCommand}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Margin="0,0,8,0" />
-                                    <Button Content="Hapus Driver Terpilih"
+                                    <Button Content="{DynamicResource Str_System_DeleteDrivers}"
                                             Command="{Binding DeleteDriversCommand}"
                                             Style="{StaticResource PrimaryButtonStyle}" />
                                 </StackPanel>
 
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="1. DriverStore Duplikat (pnputil)"
+                                        <TextBlock Text="{DynamicResource Str_System_DriversTitle}"
                                                    FontSize="15"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -164,13 +164,13 @@
                                                 Background="{DynamicResource ConfirmBackgroundBrush}"
                                                 BorderBrush="{DynamicResource ConfirmForegroundBrush}"
                                                 Margin="10,0,0,0">
-                                            <TextBlock Text="PERSETUJUAN"
+                                            <TextBlock Text="{DynamicResource Str_Common_ZoneConfirm}"
                                                        FontSize="10"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource ConfirmForegroundBrush}" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="Hanya menampilkan paket OEM lama yang sudah digantikan versi aktif lebih baru. Perintah dijalankan tanpa /force."
+                                    <TextBlock Text="{DynamicResource Str_System_DriversDesc}"
                                                Margin="0,4,16,0"
                                                FontSize="12"
                                                TextWrapping="Wrap"
@@ -187,12 +187,12 @@
                                 <TextBlock Style="{StaticResource MonoTextStyle}"
                                            FontSize="11.5"
                                            Foreground="{DynamicResource AccentTextBrush}">
-                                    <Run Text="Pratinjau perintah: " Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Run Text="{DynamicResource Str_Common_CommandPreviewPrefix}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     <Run Text="{Binding DriverCommandPreview, Mode=OneWay}" />
                                 </TextBlock>
                             </Border>
 
-                            <TextBlock Text="Tidak ada paket driver lama duplikat yang aman dihapus."
+                            <TextBlock Text="{DynamicResource Str_System_NoDrivers}"
                                        Visibility="{Binding HasSupersededDrivers, Converter={StaticResource InverseBoolToVisibility}}"
                                        FontSize="12.5"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -228,11 +228,11 @@
                                                     </TextBlock>
                                                     <TextBlock FontSize="11.5"
                                                                Foreground="{DynamicResource TextSecondaryBrush}">
-                                                        <Run Text="Penyedia: " />
+                                                        <Run Text="{DynamicResource Str_System_ProviderPrefix}" />
                                                         <Run Text="{Binding Provider, Mode=OneWay}" />
-                                                        <Run Text=" | Versi: " />
+                                                        <Run Text="{DynamicResource Str_System_VersionPrefix}" />
                                                         <Run Text="{Binding Version, Mode=OneWay}" />
-                                                        <Run Text=" | Tanggal: " />
+                                                        <Run Text="{DynamicResource Str_System_DatePrefix}" />
                                                         <Run Text="{Binding Date, Mode=OneWay}" />
                                                     </TextBlock>
                                                 </StackPanel>
@@ -256,17 +256,17 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,10">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="Simulasi DISM"
+                                    <Button Content="{DynamicResource Str_System_SimDism}"
                                             Command="{Binding SimulateWinSxSCommand}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Margin="0,0,8,0" />
-                                    <Button Content="Jalankan Pembersihan WinSxS"
+                                    <Button Content="{DynamicResource Str_System_RunWinSxS}"
                                             Command="{Binding CleanWinSxSCommand}"
                                             Style="{StaticResource PrimaryButtonStyle}" />
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <TextBlock Text="2. WinSxS Component Store (DISM)"
+                                    <TextBlock Text="{DynamicResource Str_System_WinSxSTitle}"
                                                FontSize="15"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -279,7 +279,7 @@
                             </DockPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Ukuran aktual WinSxS: "
+                                <TextBlock Text="{DynamicResource Str_System_WinSxSActualSizePrefix}"
                                            FontSize="12.5"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Text="{Binding WinSxSActualSize}"
@@ -291,8 +291,8 @@
 
                             <CheckBox Style="{StaticResource AccessibleCheckBoxStyle}"
                                       IsChecked="{Binding IncludeResetBase, Mode=TwoWay}"
-                                      Content="Sertakan /ResetBase (opsi lanjutan, tidak dicentang default)"
-                                      automation:AutomationProperties.Name="Sertakan opsi DISM ResetBase"
+                                      Content="{DynamicResource Str_System_ResetBaseCheckbox}"
+                                      automation:AutomationProperties.Name="{DynamicResource Str_System_ResetBaseCheckbox}"
                                       Margin="0,0,0,8" />
 
                             <Border Background="{DynamicResource ConfirmBackgroundBrush}"
@@ -304,7 +304,7 @@
                                 <TextBlock FontSize="11.5"
                                            TextWrapping="Wrap"
                                            Foreground="{DynamicResource ConfirmForegroundBrush}"
-                                           Text="Peringatan /ResetBase: Jika dicentang, semua pembaruan Windows yang sudah terpasang menjadi permanen dan tidak lagi dapat dicopot (uninstall)." />
+                                           Text="{DynamicResource Str_System_ResetBaseWarning}" />
                             </Border>
 
                             <Border Background="{DynamicResource BaseBackgroundBrush}"
@@ -315,7 +315,7 @@
                                 <TextBlock Style="{StaticResource MonoTextStyle}"
                                            FontSize="11.5"
                                            Foreground="{DynamicResource AccentTextBrush}">
-                                    <Run Text="Pratinjau perintah: " Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Run Text="{DynamicResource Str_Common_CommandPreviewPrefix}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     <Run Text="{Binding DismCommandPreview, Mode=OneWay}" />
                                 </TextBlock>
                             </Border>
@@ -327,21 +327,21 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,10">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="Simulasi Bersihkan Log"
+                                    <Button Content="{DynamicResource Str_System_SimEventLogs}"
                                             Command="{Binding SimulateEventLogsCommand}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             Margin="0,0,8,0" />
-                                    <Button Content="Bersihkan Event Log Terpilih"
+                                    <Button Content="{DynamicResource Str_System_ClearEventLogs}"
                                             Command="{Binding ClearEventLogsCommand}"
                                             Style="{StaticResource PrimaryButtonStyle}" />
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <TextBlock Text="3. Event Logs &gt;= 1 MB (wevtutil)"
+                                    <TextBlock Text="{DynamicResource Str_System_EventLogsTitle}"
                                                FontSize="15"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimaryBrush}" />
-                                    <TextBlock Text="Menampilkan channel Event Log berukuran minimal 1 MB. Channel Security selalu dikecualikan secara permanen."
+                                    <TextBlock Text="{DynamicResource Str_System_EventLogsDesc}"
                                                Margin="0,4,16,0"
                                                FontSize="12"
                                                TextWrapping="Wrap"
@@ -358,12 +358,12 @@
                                 <TextBlock Style="{StaticResource MonoTextStyle}"
                                            FontSize="11.5"
                                            Foreground="{DynamicResource AccentTextBrush}">
-                                    <Run Text="Pratinjau perintah: " Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Run Text="{DynamicResource Str_Common_CommandPreviewPrefix}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     <Run Text="{Binding EventLogCommandPreview, Mode=OneWay}" />
                                 </TextBlock>
                             </Border>
 
-                            <TextBlock Text="Tidak ada Event Log non-keamanan yang berukuran 1 MB ke atas."
+                            <TextBlock Text="{DynamicResource Str_System_NoEventLogs}"
                                        Visibility="{Binding HasEventLogs, Converter={StaticResource InverseBoolToVisibility}}"
                                        FontSize="12.5"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -419,7 +419,7 @@
                         Visibility="{Binding HasExecutionOutputLog, Converter={StaticResource BoolToVisibility}}"
                         Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="Keluaran Perintah Resmi"
+                        <TextBlock Text="{DynamicResource Str_System_OfficialOutputTitle}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,8"
@@ -480,18 +480,18 @@
                         </ScrollViewer>
                     </Border>
 
-                    <TextBlock Text="Tekan Escape atau Batal untuk membatalkan."
+                    <TextBlock Text="{DynamicResource Str_Common_EscapeHint}"
                                Margin="0,10,0,0"
                                FontSize="11.5"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
                         <Button x:Name="SystemConfirmCancelButton"
-                                Content="Batal"
+                                Content="{DynamicResource Str_Common_Cancel}"
                                 Command="{Binding CancelDialogCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Margin="0,0,8,0" />
-                        <Button Content="Jalankan Perintah Resmi"
+                        <Button Content="{DynamicResource Str_System_ConfirmRunOfficial}"
                                 Command="{Binding ConfirmActionCommand}"
                                 Style="{StaticResource PrimaryButtonStyle}" />
                     </StackPanel>

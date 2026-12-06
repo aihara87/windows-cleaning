@@ -7,6 +7,7 @@ namespace WindowsCleaner.App.Services;
 public sealed class AppSettings
 {
     public string Theme { get; set; } = ThemeService.DarkThemeName;
+    public string Language { get; set; } = LocalizationService.IndonesianCode;
     public int TempMinAgeHours { get; set; } = 24;
     public bool PreferRecycleBinForConfirm { get; set; } = true;
 }
@@ -47,6 +48,7 @@ public sealed class AppSettingsStore
             string json = File.ReadAllText(_settingsPath, Encoding.UTF8);
             var loaded = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             loaded.Theme = ThemeService.NormalizeThemeName(loaded.Theme);
+            loaded.Language = LocalizationService.NormalizeLanguageCode(loaded.Language);
             loaded.TempMinAgeHours = Math.Clamp(loaded.TempMinAgeHours, 0, 720);
             return loaded;
         }
@@ -63,6 +65,7 @@ public sealed class AppSettingsStore
         var normalized = new AppSettings
         {
             Theme = ThemeService.NormalizeThemeName(settings.Theme),
+            Language = LocalizationService.NormalizeLanguageCode(settings.Language),
             TempMinAgeHours = Math.Clamp(settings.TempMinAgeHours, 0, 720),
             PreferRecycleBinForConfirm = settings.PreferRecycleBinForConfirm
         };

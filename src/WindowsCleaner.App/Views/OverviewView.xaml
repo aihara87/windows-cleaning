@@ -11,7 +11,7 @@
             <!-- Header -->
             <DockPanel Margin="0,0,0,18">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Muat Ulang Drive"
+                    <Button Content="{DynamicResource Str_Overview_RefreshDrives}"
                             Command="{Binding RefreshDrivesCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="0,0,8,0" />
@@ -19,14 +19,14 @@
                             Command="{Binding StartScanCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVisibility}}" />
-                    <Button Content="Batalkan Pindai"
+                    <Button Content="{DynamicResource Str_Common_CancelScan}"
                             Command="{Binding CancelScanCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
 
                 <StackPanel>
-                    <TextBlock Text="Ringkasan Sistem"
+                    <TextBlock Text="{DynamicResource Str_Overview_Title}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -45,13 +45,13 @@
                     Margin="0,0,0,16">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="Coba Pindai Ulang"
+                            Content="{DynamicResource Str_Overview_RetryScan}"
                             Command="{Binding StartScanCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             VerticalAlignment="Center"
                             Margin="12,0,0,0" />
                     <StackPanel>
-                        <TextBlock Text="Terjadi Kendala Pemindaian"
+                        <TextBlock Text="{DynamicResource Str_Overview_ErrorTitle}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -71,7 +71,7 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,10">
                         <Button DockPanel.Dock="Right"
-                                Content="Batalkan Pindai"
+                                Content="{DynamicResource Str_Common_CancelScan}"
                                 Command="{Binding CancelScanCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}" />
                         <StackPanel VerticalAlignment="Center">
@@ -111,7 +111,7 @@
                             VerticalAlignment="Center"
                             Margin="16,0,0,0" />
                     <StackPanel>
-                        <TextBlock Text="Belum Ada Data Pemindaian"
+                        <TextBlock Text="{DynamicResource Str_Overview_EmptyTitle}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -119,13 +119,13 @@
                                    FontSize="13"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
-                                   Text="Pemindaian hanya membaca (read-only) untuk memeriksa file sementara, cache browser, cache shader GPU, cache package manager, serta mendeteksi folder zona abu-abu dengan model ONNX lokal. Tidak ada berkas yang dihapus sebelum Anda menekan Bersihkan." />
+                                   Text="{DynamicResource Str_Overview_EmptyDesc}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
 
             <!-- 3-Zone Summary Cards -->
-            <TextBlock Text="Ringkasan Zona Keamanan"
+            <TextBlock Text="{DynamicResource Str_Overview_ZoneSummaryTitle}"
                        FontSize="14"
                        FontWeight="SemiBold"
                        Margin="0,0,0,10"
@@ -139,7 +139,7 @@
                                 Background="{DynamicResource SafeBackgroundBrush}"
                                 BorderBrush="{DynamicResource SafeForegroundBrush}"
                                 HorizontalAlignment="Left">
-                            <TextBlock Text="ZONA AMAN"
+                            <TextBlock Text="{DynamicResource Str_Common_ZoneSafeFull}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource SafeForegroundBrush}" />
@@ -164,7 +164,7 @@
                                 Background="{DynamicResource ConfirmBackgroundBrush}"
                                 BorderBrush="{DynamicResource ConfirmForegroundBrush}"
                                 HorizontalAlignment="Left">
-                            <TextBlock Text="PERLU PERSETUJUAN"
+                            <TextBlock Text="{DynamicResource Str_Common_ZoneConfirmFull}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ConfirmForegroundBrush}" />
@@ -189,7 +189,7 @@
                                 Background="{DynamicResource ProtectedBackgroundBrush}"
                                 BorderBrush="{DynamicResource ProtectedForegroundBrush}"
                                 HorizontalAlignment="Left">
-                            <TextBlock Text="DILARANG (TERKUNCI)"
+                            <TextBlock Text="{DynamicResource Str_Common_ZoneProtectedLocked}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ProtectedForegroundBrush}" />
@@ -214,21 +214,21 @@
                     Margin="0,0,0,18">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="Buka Daftar Pembersihan"
+                            Content="{DynamicResource Str_Overview_OpenCleaning}"
                             Command="{Binding OpenCleaningCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             VerticalAlignment="Center" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Hasil Pemindaian Tersedia"
+                        <TextBlock Text="{DynamicResource Str_Overview_ScanAvailableTitle}"
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                         <TextBlock FontSize="12"
                                    Margin="0,4,0,0"
                                    Foreground="{DynamicResource TextSecondaryBrush}">
-                            <Run Text="Status AI Lokal: " />
+                            <Run Text="{DynamicResource Str_Overview_LocalAiStatusPrefix}" />
                             <Run Text="{Binding OnnxModelStatus, Mode=OneWay}" />
-                            <Run Text=" | Folder zona abu-abu terdeteksi: " />
+                            <Run Text="{DynamicResource Str_Overview_GrayZoneCountPrefix}" />
                             <Run Text="{Binding AiDetectedText, Mode=OneWay}" />
                         </TextBlock>
                     </StackPanel>
@@ -236,12 +236,12 @@
             </Border>
 
             <!-- Real Drive Capacity & Target Selection Section -->
-            <TextBlock Text="Kapasitas &amp; Target Drive Lokal"
+            <TextBlock Text="{DynamicResource Str_Overview_DrivesTitle}"
                        FontSize="14"
                        FontWeight="SemiBold"
                        Margin="0,0,0,4"
                        Foreground="{DynamicResource TextPrimaryBrush}" />
-            <TextBlock Text="Centang drive yang ingin dipindai. Drive non-sistem dipindai terbatas pada folder cache/temp yang bersih dan selalu masuk Perlu Persetujuan (Recycle Bin)."
+            <TextBlock Text="{DynamicResource Str_Overview_DrivesSubtitle}"
                        FontSize="12"
                        TextWrapping="Wrap"
                        Margin="0,0,0,10"
@@ -277,7 +277,7 @@
                                                 BorderBrush="{DynamicResource BorderSubtleBrush}"
                                                 Visibility="{Binding IsSystemDrive, Converter={StaticResource BoolToVisibility}}"
                                                 Margin="8,0,0,0">
-                                            <TextBlock Text="DRIVE SISTEM"
+                                            <TextBlock Text="{DynamicResource Str_Overview_SystemDriveBadge}"
                                                        FontSize="10"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource AccentTextBrush}" />
