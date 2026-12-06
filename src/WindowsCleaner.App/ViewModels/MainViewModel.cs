@@ -26,13 +26,15 @@ public enum NavPage
 public sealed class NavigationItem : ObservableObject
 {
     private string _title;
+    private string _tooltip;
     private bool _isSelected;
     private string _badgeText = string.Empty;
 
-    public NavigationItem(NavPage page, string title, string iconData)
+    public NavigationItem(NavPage page, string title, string tooltip, string iconData)
     {
         Page = page;
         _title = title;
+        _tooltip = tooltip;
         IconData = iconData;
     }
 
@@ -43,6 +45,12 @@ public sealed class NavigationItem : ObservableObject
     {
         get => _title;
         set => SetProperty(ref _title, value);
+    }
+
+    public string Tooltip
+    {
+        get => _tooltip;
+        set => SetProperty(ref _tooltip, value);
     }
 
     public bool IsSelected
@@ -197,13 +205,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         NavigationItems = new ObservableCollection<NavigationItem>
         {
-            new(NavPage.Ringkasan, _localization.Get("Str_Nav_Overview", "Ringkasan"), "M3,11 L10,4 L17,11 L17,18 L12,18 L12,13 L8,13 L8,18 L3,18 Z"),
-            new(NavPage.Pembersihan, _localization.Get("Str_Nav_Cleaning", "Pembersihan"), "M4,15 L16,15 L15,19 L5,19 Z M9,3 L11,3 L11,10 L15,10 L16,13 L4,13 L5,10 L9,10 Z"),
-            new(NavPage.SistemDriver, _localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"), "M3,4 L17,4 L17,14 L3,14 Z M7,17 L13,17 M10,14 L10,17"),
-            new(NavPage.DeteksiAi, _localization.Get("Str_Nav_AiDetection", "Deteksi AI"), "M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z M10,7 L10,13 M7,10 L13,10"),
-            new(NavPage.Dilindungi, _localization.Get("Str_Nav_Protected", "Dilindungi"), "M10,2 L17,5 L17,10 C17,14.5 14,17.5 10,19 C6,17.5 3,14.5 3,10 L3,5 Z"),
-            new(NavPage.RiwayatLog, _localization.Get("Str_Nav_AuditLog", "Riwayat Log"), "M4,3 L14,3 L17,6 L17,18 L4,18 Z M7,9 L14,9 M7,13 L14,13"),
-            new(NavPage.Pengaturan, _localization.Get("Str_Nav_Settings", "Pengaturan"), "M10,6 A4,4 0 1,1 9.99,6 Z M10,2 L10,4 M10,16 L10,18 M2,10 L4,10 M16,10 L18,10")
+            new(NavPage.Ringkasan, _localization.Get("Str_Nav_Overview", "Ringkasan"), _localization.Get("Str_NavTooltip_Overview"), "M3,11 L10,4 L17,11 L17,18 L12,18 L12,13 L8,13 L8,18 L3,18 Z"),
+            new(NavPage.Pembersihan, _localization.Get("Str_Nav_Cleaning", "Pembersihan"), _localization.Get("Str_NavTooltip_Cleaning"), "M4,15 L16,15 L15,19 L5,19 Z M9,3 L11,3 L11,10 L15,10 L16,13 L4,13 L5,10 L9,10 Z"),
+            new(NavPage.SistemDriver, _localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"), _localization.Get("Str_NavTooltip_SystemDriver"), "M3,4 L17,4 L17,14 L3,14 Z M7,17 L13,17 M10,14 L10,17"),
+            new(NavPage.DeteksiAi, _localization.Get("Str_Nav_AiDetection", "Deteksi AI"), _localization.Get("Str_NavTooltip_AiDetection"), "M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z M10,7 L10,13 M7,10 L13,10"),
+            new(NavPage.Dilindungi, _localization.Get("Str_Nav_Protected", "Dilindungi"), _localization.Get("Str_NavTooltip_Protected"), "M10,2 L17,5 L17,10 C17,14.5 14,17.5 10,19 C6,17.5 3,14.5 3,10 L3,5 Z"),
+            new(NavPage.RiwayatLog, _localization.Get("Str_Nav_AuditLog", "Riwayat Log"), _localization.Get("Str_NavTooltip_AuditLog"), "M4,3 L14,3 L17,6 L17,18 L4,18 Z M7,9 L14,9 M7,13 L14,13"),
+            new(NavPage.Pengaturan, _localization.Get("Str_Nav_Settings", "Pengaturan"), _localization.Get("Str_NavTooltip_Settings"), "M10,6 A4,4 0 1,1 9.99,6 Z M10,2 L10,4 M10,16 L10,18 M2,10 L4,10 M16,10 L18,10")
         };
 
         _localization.LanguageChanged += OnLanguageChanged;
@@ -595,16 +603,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         foreach (var item in NavigationItems)
         {
-            item.Title = item.Page switch
+            (item.Title, item.Tooltip) = item.Page switch
             {
-                NavPage.Ringkasan => _localization.Get("Str_Nav_Overview", "Ringkasan"),
-                NavPage.Pembersihan => _localization.Get("Str_Nav_Cleaning", "Pembersihan"),
-                NavPage.SistemDriver => _localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"),
-                NavPage.DeteksiAi => _localization.Get("Str_Nav_AiDetection", "Deteksi AI"),
-                NavPage.Dilindungi => _localization.Get("Str_Nav_Protected", "Dilindungi"),
-                NavPage.RiwayatLog => _localization.Get("Str_Nav_AuditLog", "Riwayat Log"),
-                NavPage.Pengaturan => _localization.Get("Str_Nav_Settings", "Pengaturan"),
-                _ => item.Title
+                NavPage.Ringkasan => (_localization.Get("Str_Nav_Overview", "Ringkasan"), _localization.Get("Str_NavTooltip_Overview")),
+                NavPage.Pembersihan => (_localization.Get("Str_Nav_Cleaning", "Pembersihan"), _localization.Get("Str_NavTooltip_Cleaning")),
+                NavPage.SistemDriver => (_localization.Get("Str_Nav_SystemDriver", "Sistem & Driver"), _localization.Get("Str_NavTooltip_SystemDriver")),
+                NavPage.DeteksiAi => (_localization.Get("Str_Nav_AiDetection", "Deteksi AI"), _localization.Get("Str_NavTooltip_AiDetection")),
+                NavPage.Dilindungi => (_localization.Get("Str_Nav_Protected", "Dilindungi"), _localization.Get("Str_NavTooltip_Protected")),
+                NavPage.RiwayatLog => (_localization.Get("Str_Nav_AuditLog", "Riwayat Log"), _localization.Get("Str_NavTooltip_AuditLog")),
+                NavPage.Pengaturan => (_localization.Get("Str_Nav_Settings", "Pengaturan"), _localization.Get("Str_NavTooltip_Settings")),
+                _ => (item.Title, item.Tooltip)
             };
         }
 

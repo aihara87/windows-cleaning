@@ -872,8 +872,11 @@ public sealed class SecondaryViewModelsTests
 
                 mainVm.SettingsViewModel.SelectEnglishCommand.Execute(null);
                 Assert.True(mainVm.SettingsViewModel.IsEnglish);
-                Assert.Equal("Summary", mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan).Title);
+                var enSummaryNav = mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan);
+                Assert.Equal("Summary", enSummaryNav.Title);
+                Assert.Contains("View drive capacity", enSummaryNav.Tooltip, StringComparison.Ordinal);
                 Assert.Equal("Settings", Application.Current.Resources["Str_Settings_Title"] as string);
+                Assert.NotNull(Application.Current.TryFindResource(typeof(System.Windows.Controls.ToolTip)));
                 foreach (var view in views)
                 {
                     view.Measure(new Size(1160, 740));
@@ -883,7 +886,9 @@ public sealed class SecondaryViewModelsTests
 
                 mainVm.SettingsViewModel.SelectIndonesianCommand.Execute(null);
                 Assert.True(mainVm.SettingsViewModel.IsIndonesian);
-                Assert.Equal("Ringkasan", mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan).Title);
+                var idSummaryNav = mainVm.NavigationItems.First(n => n.Page == NavPage.Ringkasan);
+                Assert.Equal("Ringkasan", idSummaryNav.Title);
+                Assert.Contains("Lihat kapasitas drive", idSummaryNav.Tooltip, StringComparison.Ordinal);
                 Assert.Equal("Pengaturan", Application.Current.Resources["Str_Settings_Title"] as string);
 
                 window.Close();

@@ -44,6 +44,16 @@
     <sys:String x:Key="Str_Nav_Settings">Pengaturan</sys:String>
     <sys:String x:Key="Str_Nav_ExpandSidebar">Perluas navigasi sidebar</sys:String>
     <sys:String x:Key="Str_Nav_CollapseSidebar">Perkecil navigasi sidebar</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Overview">Ringkasan: Lihat kapasitas drive, pilih target drive, dan pantau hasil pemindaian terakhir.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Cleaning">Pembersihan: Tinjau kategori Zona Aman dan Perlu Persetujuan, jalankan simulasi, atau bersihkan berkas.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_SystemDriver">Sistem &amp; Driver: Kelola driver OEM duplikat, Component Store WinSxS (DISM), dan Event Logs melalui perintah resmi Windows.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_AiDetection">Deteksi AI: Tinjau folder zona abu-abu hasil klasifikasi model ONNX lokal dan tentukan aturan pribadi Anda.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Protected">Dilindungi: Lihat daftar jalur yang dikunci permanen oleh Hard Blocklist dan kelola pengecualian pribadi.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_AuditLog">Riwayat Log: Buka laporan audit JSON dari seluruh simulasi dan pembersihan sebelumnya.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Settings">Pengaturan: Ubah bahasa tampilan, tema gelap/terang, batas umur file sementara, dan buka folder konfigurasi.</sys:String>
+    <sys:String x:Key="Str_Tooltip_RunAsAdmin">Mulai ulang aplikasi dengan hak Administrator untuk membuka pembersihan sistem dan driver.</sys:String>
+    <sys:String x:Key="Str_Tooltip_ScanDrive">Mulai pemindaian read-only pada drive yang dipilih di halaman Ringkasan.</sys:String>
+    <sys:String x:Key="Str_Tooltip_CancelScan">Batalkan proses pemindaian yang sedang berlangsung.</sys:String>
 
     <!-- Overview -->
     <sys:String x:Key="Str_Overview_Title">Ringkasan Sistem</sys:String>

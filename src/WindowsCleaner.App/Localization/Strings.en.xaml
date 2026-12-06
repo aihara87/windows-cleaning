@@ -44,6 +44,16 @@
     <sys:String x:Key="Str_Nav_Settings">Settings</sys:String>
     <sys:String x:Key="Str_Nav_ExpandSidebar">Expand sidebar navigation</sys:String>
     <sys:String x:Key="Str_Nav_CollapseSidebar">Collapse sidebar navigation</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Overview">Summary: View drive capacity, select target drives, and monitor results of the last scan.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Cleaning">Cleaning: Review Safe Zone and Approval Required categories, run a simulation, or clean files.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_SystemDriver">System &amp; Drivers: Manage duplicate OEM drivers, the WinSxS Component Store (DISM), and Event Logs using official Windows commands.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_AiDetection">AI Detection: Review gray-zone folders classified by the local ONNX model and define your own rules.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Protected">Protected: View paths permanently locked by the Hard Blocklist and manage personal exceptions.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_AuditLog">Log History: Open JSON audit reports from all previous simulations and cleanups.</sys:String>
+    <sys:String x:Key="Str_NavTooltip_Settings">Settings: Change display language, dark/light theme, temporary file age limit, and open the configuration folder.</sys:String>
+    <sys:String x:Key="Str_Tooltip_RunAsAdmin">Restart the app with Administrator privileges to access system and driver cleanup.</sys:String>
+    <sys:String x:Key="Str_Tooltip_ScanDrive">Start a read-only scan on the selected drives on the Summary page.</sys:String>
+    <sys:String x:Key="Str_Tooltip_CancelScan">Cancel the ongoing scan.</sys:String>
 
     <!-- Overview -->
     <sys:String x:Key="Str_Overview_Title">System Summary</sys:String>

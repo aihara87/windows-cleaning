@@ -199,6 +199,7 @@
 
                     <Button Content="{DynamicResource Str_Common_RunAsAdmin}"
                             Command="{Binding ElevateAdminCommand}"
+                            ToolTip="{DynamicResource Str_Tooltip_RunAsAdmin}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}"
                             Margin="0,0,8,0"
@@ -207,6 +208,7 @@
 
                     <Button Content="{Binding OverviewViewModel.ScanButtonText}"
                             Command="{Binding StartFullScanCommand}"
+                            ToolTip="{DynamicResource Str_Tooltip_ScanDrive}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVisibility}}"
                             Padding="12,5"
@@ -214,6 +216,7 @@
 
                     <Button Content="{DynamicResource Str_Common_CancelScan}"
                             Command="{Binding CancelScanCommand}"
+                            ToolTip="{DynamicResource Str_Tooltip_CancelScan}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"
                             Padding="12,5"
@@ -246,7 +249,7 @@
                                 <Button Style="{StaticResource SidebarNavButtonStyle}"
                                         Command="{Binding DataContext.SelectNavigationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         CommandParameter="{Binding Page}"
-                                        ToolTip="{Binding Title}"
+                                        ToolTip="{Binding Tooltip}"
                                         automation:AutomationProperties.Name="{Binding Title}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
