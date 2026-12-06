@@ -52,5 +52,6 @@ Desktop.ini
 .DS_Store
 
 # Local audit & internal planning docs containing machine-specific notes
+DESIGN.md
 WINDOWS_CLEANER_REFERENCE.md
 docs/superpowers/
