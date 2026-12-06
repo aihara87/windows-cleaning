@@ -1,0 +1,174 @@
+name: Build & Auto Release
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi rilis manual (contoh: 1.2.0). Kosongkan untuk auto-bump SemVer.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore, Build, and Test (Release)
+        run: |
+          dotnet restore WindowsCleaner.sln
+          dotnet build WindowsCleaner.sln -c Release --no-restore --verbosity minimal
+          dotnet test WindowsCleaner.sln -c Release --no-build --verbosity minimal
+
+      - name: Compute next SemVer release version
+        if: github.event_name != 'pull_request'
+        id: version
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manual = "${{ github.event.inputs.version }}".Trim().TrimStart('v', 'V')
+
+          if (-not [string]::IsNullOrWhiteSpace($manual)) {
+            if ($manual -notmatch '^\d+\.\d+\.\d+$') {
+              throw "Format versi tidak valid: '$manual'. Gunakan format MAJOR.MINOR.PATCH (contoh: 1.2.0)."
+            }
+            $existingTag = git tag -l "v$manual"
+            if ($existingTag) {
+              throw "Tag rilis v$manual sudah ada."
+            }
+            $nextVersion = $manual
+          }
+          else {
+            $semverTags = @()
+            foreach ($t in (git tag --list 'v*')) {
+              if ($t -match '^v(\d+)\.(\d+)\.(\d+)$') {
+                $semverTags += [PSCustomObject]@{
+                  Tag   = $t
+                  Major = [int]$Matches[1]
+                  Minor = [int]$Matches[2]
+                  Patch = [int]$Matches[3]
+                }
+              }
+            }
+
+            if ($semverTags.Count -eq 0) {
+              $nextVersion = '1.0.0'
+            }
+            else {
+              $latest = $semverTags | Sort-Object Major, Minor, Patch | Select-Object -Last 1
+              $logRange = "$($latest.Tag)..HEAD"
+              $subjects = @(git log $logRange --format='%s')
+              $bodies = @(git log $logRange --format='%b')
+
+              $isBreaking = ($subjects | Where-Object { $_ -match '^[a-z]+(\([^)]+\))?!:' }).Count -gt 0 -or
+                            ($bodies | Where-Object { $_ -match 'BREAKING CHANGE:' }).Count -gt 0
+              $isMinor = ($subjects | Where-Object { $_ -match '^feat(\([^)]+\))?:' }).Count -gt 0
+
+              if ($isBreaking) {
+                $nextVersion = "$($latest.Major + 1).0.0"
+              }
+              elseif ($isMinor) {
+                $nextVersion = "$($latest.Major).$($latest.Minor + 1).0"
+              }
+              else {
+                $nextVersion = "$($latest.Major).$($latest.Minor).$($latest.Patch + 1)"
+              }
+            }
+          }
+
+          $shortSha = (git rev-parse --short HEAD).Trim()
+          "version=$nextVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=v$nextVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "short_sha=$shortSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release version resolved: v$nextVersion ($shortSha)"
+
+      - name: Publish Portable Self-Contained Package (win-x64)
+        if: github.event_name != 'pull_request'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = "${{ steps.version.outputs.version }}"
+          $sha = "${{ steps.version.outputs.short_sha }}"
+          $pubDir = "publish/WindowsCleaner-v$ver-win-x64"
+          $zipPath = "dist/WindowsCleaner-v$ver-win-x64-portable.zip"
+
+          New-Item -ItemType Directory -Force -Path $pubDir, 'dist' | Out-Null
+
+          dotnet publish src/WindowsCleaner.App/WindowsCleaner.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -p:Version=$ver `
+            -p:AssemblyVersion="$ver.0" `
+            -p:FileVersion="$ver.0" `
+            -p:IncludeSourceRevisionInInformationalVersion=false `
+            -p:InformationalVersion="$ver+$sha" `
+            -o $pubDir
+
+          $required = @(
+            'WindowsCleaner.App.exe',
+            'rules/hard_blocklist.json',
+            'rules/known_rules.json',
+            'assets/model/classifier.onnx',
+            'assets/model/feature_schema.json'
+          )
+          foreach ($rel in $required) {
+            $full = Join-Path $pubDir $rel
+            if (-not (Test-Path $full)) {
+              throw "File wajib tidak ditemukan di hasil publish: $full"
+            }
+          }
+
+          Compress-Archive -Path "$pubDir/*" -DestinationPath $zipPath -CompressionLevel Optimal -Force
+
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipName = Split-Path -Leaf $zipPath
+          "$hash  $zipName" | Set-Content -Path 'dist/SHA256SUMS.txt' -Encoding ascii
+
+          Write-Host "Published: $zipPath ($([Math]::Round((Get-Item $zipPath).Length / 1MB, 2)) MB)"
+          Write-Host "SHA256: $hash"
+
+      - name: Create GitHub Release & Tag
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.version.outputs.tag }}"
+          $ver = "${{ steps.version.outputs.version }}"
+          $zipPath = "dist/WindowsCleaner-v$ver-win-x64-portable.zip"
+
+          gh release create $tag `
+            $zipPath `
+            dist/SHA256SUMS.txt `
+            --target "${{ github.sha }}" `
+            --title "WindowsCleaner $tag" `
+            --generate-notes
