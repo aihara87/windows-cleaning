@@ -1,0 +1,57 @@
+{
+  "id": "hard_blocklist_protected",
+  "zone": "PROTECTED",
+  "never_delete_prefixes": [
+    "%SystemRoot%\\System32",
+    "%SystemRoot%\\SysWOW64",
+    "%SystemRoot%\\WinSxS",
+    "%SystemRoot%\\servicing",
+    "%SystemRoot%\\Installer",
+    "%SystemRoot%\\Fonts",
+    "%SystemRoot%\\Microsoft.NET",
+    "%SystemRoot%\\assembly",
+    "%ProgramFiles%",
+    "%ProgramFiles(x86)%",
+    "%ProgramData%\\Package Cache",
+    "%LOCALAPPDATA%\\Programs",
+    "%LOCALAPPDATA%\\Packages",
+    "%SystemDrive%\\System Volume Information",
+    "%SystemDrive%\\Recovery"
+  ],
+  "never_delete_filenames": [
+    "NTUSER.DAT",
+    "ntuser.dat.LOG1",
+    "ntuser.dat.LOG2",
+    "UsrClass.dat",
+    "desktop.ini",
+    "pagefile.sys",
+    "hiberfil.sys",
+    "swapfile.sys",
+    "bootmgr"
+  ],
+  "protected_credential_patterns": [
+    "Login Data",
+    "Cookies",
+    "Local State",
+    "Bookmarks",
+    "auth.json",
+    "oauth_creds.json",
+    "Telegram Desktop\\tdata",
+    ".ssh",
+    "Saved Games"
+  ],
+  "protected_app_roots": [
+    "%ProgramFiles%",
+    "%ProgramFiles(x86)%",
+    "%LOCALAPPDATA%\\Programs",
+    "%APPDATA%",
+    "%LOCALAPPDATA%\\Zed"
+  ],
+  "protected_inside_app_folders": [
+    "node_modules",
+    ".git"
+  ],
+  "protected_path_substrings": [
+    ".git\\objects"
+  ]
+}

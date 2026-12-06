@@ -1,0 +1,46 @@
+# Local caches & virtual environments (strictly isolated inside repo)
+.cache/
+.venv/
+
+# .NET build, test, and publish outputs
+bin/
+obj/
+publish/
+dist/
+TestResults/
+*.trx
+
+# Python & ML local artifacts / raw scan exports
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+ml/data/
+ml/*.csv
+ml/*.jsonl
+
+# Secrets, local runtime state, and audit logs
+.env
+.env.*
+logs/
+*.log
+user_overrides.json
+settings.json
+
+# IDE, tooling, and OS files
+.vs/
+.vscode/
+.idea/
+.superpowers/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local audit & internal planning docs containing machine-specific notes
+WINDOWS_CLEANER_REFERENCE.md
+docs/superpowers/

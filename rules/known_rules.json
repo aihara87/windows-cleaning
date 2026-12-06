@@ -1,0 +1,291 @@
+{
+  "rules": [
+    {
+      "id": "user_temp",
+      "name": "File Sementara Pengguna (User Temp)",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 24,
+      "risk_note": "Aman dihapus. Hanya file yang lebih lama dari batas umur minimal yang dibersihkan agar tidak mengganggu installer aktif.",
+      "target_patterns": [
+        "%TEMP%\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "edge_cache",
+      "name": "Cache Browser Microsoft Edge",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya membersihkan cache web dan shader; kata sandi, cookie, dan bookmark tetap aman.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\DawnCache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\DawnWebGPUCache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\DawnGraphiteCache\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\CacheStorage\\*"
+      ],
+      "related_processes": [
+        "msedge.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "firefox_cache",
+      "name": "Cache Browser Mozilla Firefox",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya membersihkan cache lokal Firefox tanpa menyentuh bookmark atau kata sandi di Roaming.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2\\*"
+      ],
+      "related_processes": [
+        "firefox.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "chrome_cache",
+      "name": "Cache Browser Google Chrome",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya membersihkan folder cache; Login Data, Cookies, dan Bookmarks tidak disentuh.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\DawnCache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\DawnWebGPUCache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\DawnGraphiteCache\\*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Service Worker\\CacheStorage\\*"
+      ],
+      "related_processes": [
+        "chrome.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "brave_cache",
+      "name": "Cache Browser Brave",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya membersihkan cache browser Brave; data login dan ekstensi tetap aman.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\GPUCache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\DawnCache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\DawnWebGPUCache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\DawnGraphiteCache\\*",
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Service Worker\\CacheStorage\\*"
+      ],
+      "related_processes": [
+        "brave.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "opera_cache",
+      "name": "Cache Browser Opera",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya membersihkan cache browser Opera; profil dan data login tetap aman.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Cache\\*",
+        "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Code Cache\\*",
+        "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\GPUCache\\*",
+        "%APPDATA%\\Opera Software\\Opera Stable\\Cache\\*",
+        "%APPDATA%\\Opera Software\\Opera Stable\\Code Cache\\*",
+        "%APPDATA%\\Opera Software\\Opera Stable\\GPUCache\\*"
+      ],
+      "related_processes": [
+        "opera.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "gpu_shader_cache",
+      "name": "Cache Shader GPU dan DirectX",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Game atau aplikasi grafis mungkin mengalami jeda singkat saat mengompilasi ulang shader pertama kali.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\D3DSCache\\*",
+        "%LOCALAPPDATA%\\NVIDIA\\DXCache\\*",
+        "%LOCALAPPDATA%\\NVIDIA\\GLCache\\*",
+        "%USERPROFILE%\\AppData\\LocalLow\\NVIDIA\\DXCache\\*",
+        "%USERPROFILE%\\AppData\\LocalLow\\NVIDIA\\PerDriverVersion\\DXCache\\*",
+        "%USERPROFILE%\\AppData\\LocalLow\\Intel\\ShaderCache\\*",
+        "%LOCALAPPDATA%\\AMD\\DxCache\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "pkg_mgr_cache",
+      "name": "Cache Package Manager (npm, pip, uv, Gradle, Scoop)",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya menghapus cache unduhan paket; runtime dan tool terpasang seperti uv\\python atau scoop\\apps tidak disentuh.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\npm-cache\\*",
+        "%LOCALAPPDATA%\\pip\\cache\\*",
+        "%LOCALAPPDATA%\\uv\\cache\\*",
+        "%USERPROFILE%\\.gradle\\caches\\*",
+        "%USERPROFILE%\\scoop\\cache\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "telegram_updates",
+      "name": "Sisa Pembaruan Telegram Desktop",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. Hanya menghapus installer pembaruan di folder tupdates; folder tdata sesi login dilindungi permanen.",
+      "target_patterns": [
+        "%APPDATA%\\Telegram Desktop\\tupdates\\*"
+      ],
+      "related_processes": [
+        "Telegram.exe"
+      ],
+      "include_extensions": []
+    },
+    {
+      "id": "user_crash_dumps",
+      "name": "Crash Dumps dan Laporan Error Pengguna",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus kecuali Anda sedang mendiagnosis aplikasi yang baru saja crash.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\CrashDumps\\*",
+        "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "thumbnail_cache",
+      "name": "Cache Thumbnail Windows Explorer",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus. File yang dikunci Explorer dilewati otomatis dan thumbnail akan dibuat ulang saat folder dibuka.",
+      "target_patterns": [
+        "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "windows_temp",
+      "name": "File Sementara Sistem (Windows Temp)",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": true,
+      "min_age_hours": 24,
+      "risk_note": "Aman dihapus dengan hak Administrator. File yang sedang dikunci layanan Windows dilewati otomatis.",
+      "target_patterns": [
+        "%SystemRoot%\\Temp\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "windows_update_download",
+      "name": "Cache Unduhan Windows Update",
+      "zone": "Safe",
+      "method": "ServiceGuardedDelete",
+      "requires_admin": true,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus dengan hak Administrator jika tidak ada pembaruan Windows aktif. Layanan wuauserv dan bits dihentikan sementara lalu dimulai ulang.",
+      "target_patterns": [
+        "%SystemRoot%\\SoftwareDistribution\\Download\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "delivery_optimization",
+      "name": "Cache Delivery Optimization Windows",
+      "zone": "Safe",
+      "method": "OfficialCli",
+      "requires_admin": true,
+      "min_age_hours": 0,
+      "risk_note": "Dibersihkan melalui perintah resmi PowerShell Delete-DeliveryOptimizationCache (memerlukan hak Administrator).",
+      "target_patterns": [],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "system_wer",
+      "name": "Laporan Error Sistem (ProgramData WER)",
+      "zone": "Safe",
+      "method": "SafeDirectDelete",
+      "requires_admin": true,
+      "min_age_hours": 0,
+      "risk_note": "Aman dihapus dengan hak Administrator kecuali Anda sedang menganalisis log crash sistem.",
+      "target_patterns": [
+        "%ProgramData%\\Microsoft\\Windows\\WER\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": []
+    },
+    {
+      "id": "downloads_old_installers",
+      "name": "Installer dan Arsip Lama di Downloads (> 30 Hari)",
+      "zone": "Confirm",
+      "method": "RecycleBin",
+      "requires_admin": false,
+      "min_age_hours": 720,
+      "risk_note": "Perlu persetujuan karena berada di folder pribadi Downloads. Hanya menyaring installer dan arsip berusia lebih dari 30 hari, lalu mengirimnya ke Recycle Bin.",
+      "target_patterns": [
+        "%USERPROFILE%\\Downloads\\*"
+      ],
+      "related_processes": [],
+      "include_extensions": [
+        ".exe",
+        ".msi",
+        ".zip",
+        ".rar",
+        ".7z",
+        ".apk"
+      ]
+    },
+    {
+      "id": "recycle_bin",
+      "name": "Recycle Bin Windows",
+      "zone": "Confirm",
+      "method": "OfficialCli",
+      "requires_admin": false,
+      "min_age_hours": 0,
+      "risk_note": "Mengosongkan Recycle Bin secara permanen melalui API resmi Windows (SHEmptyRecycleBinW). File tidak dapat dipulihkan setelah dikosongkan.",
+      "target_patterns": [],
+      "related_processes": [],
+      "include_extensions": []
+    }
+  ]
+}

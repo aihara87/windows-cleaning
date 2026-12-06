@@ -1,0 +1,558 @@
+<UserControl x:Class="WindowsCleaner.App.Views.CleaningView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+             xmlns:vm="clr-namespace:WindowsCleaner.App.ViewModels"
+             xmlns:models="clr-namespace:WindowsCleaner.Core.Models;assembly=WindowsCleaner.Core"
+             Background="{DynamicResource BaseBackgroundBrush}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CategoryGroupRowTemplate" DataType="{x:Type vm:CategoryGroupViewModel}">
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Padding="14,12"
+                    Margin="0,0,0,8">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <CheckBox Grid.Column="0"
+                                  Style="{StaticResource AccessibleCheckBoxStyle}"
+                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanSelect}"
+                                  automation:AutomationProperties.Name="{Binding Name}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,8,0" />
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+
+                                <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                        Background="{DynamicResource ConfirmBackgroundBrush}"
+                                        BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                                        Visibility="{Binding RequiresElevationToSelect, Converter={StaticResource BoolToVisibility}}"
+                                        Margin="8,0,0,0">
+                                    <TextBlock Text="PERLU ADMIN"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                                </Border>
+                            </WrapPanel>
+
+                            <TextBlock Text="{Binding RiskNote}"
+                                       FontSize="12"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                            <TextBlock Margin="0,4,0,0"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextSecondaryBrush}">
+                                <Run Text="Metode: " />
+                                <Run Text="{Binding MethodLabel, Mode=OneWay}" />
+                                <Run Text=" | " />
+                                <Run Text="{Binding ItemCountText, Mode=OneWay}" />
+                            </TextBlock>
+
+                            <TextBlock Text="{Binding RunningProcessWarning}"
+                                       Visibility="{Binding HasRunningProcessWarning, Converter={StaticResource BoolToVisibility}}"
+                                       Margin="0,5,0,0"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="2"
+                                   Text="{Binding SizeText}"
+                                   Style="{StaticResource MonoTextStyle}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Foreground="{DynamicResource AccentTextBrush}" />
+
+                        <Button Grid.Column="3"
+                                Style="{StaticResource SubtleIconButtonStyle}"
+                                Command="{Binding ToggleExpandCommand}"
+                                automation:AutomationProperties.Name="{Binding ExpandAutomationName}"
+                                ToolTip="{Binding ExpandAutomationName}">
+                            <TextBlock Text="{Binding ExpandToggleText}"
+                                       Style="{StaticResource MonoTextStyle}"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Expanded Subfolder Details -->
+                    <Border Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}"
+                            Background="{DynamicResource BaseBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,8"
+                            Margin="26,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding EmptyCategoryMessage}"
+                                       Visibility="{Binding HasSubfolders, Converter={StaticResource InverseBoolToVisibility}}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                            <ItemsControl ItemsSource="{Binding Subfolders}"
+                                          Visibility="{Binding HasSubfolders, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:SubfolderBreakdownItem}">
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding FolderPath}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="11.5"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding FolderPath}"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       Margin="0,0,12,0" />
+
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding FileCountText}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Margin="0,0,12,0" />
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding SizeText}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentTextBrush}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Main Content Area -->
+        <ScrollViewer Grid.Row="0"
+                      IsEnabled="{Binding IsAnyDialogOpen, Converter={StaticResource InverseBool}}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="24,20,24,18">
+            <StackPanel MaxWidth="980">
+                <!-- Versi A Hero Header -->
+                <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Pembersihan Drive"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="Pilih kategori yang ingin dibersihkan. Zona Aman dicentang otomatis; Perlu Persetujuan selalu membutuhkan centang manual."
+                                       Margin="0,4,16,0"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                            <TextBlock Text="TOTAL TERDETEKSI"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalFoundText}"
+                                       Style="{StaticResource MonoTextStyle}"
+                                       FontSize="24"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource SidebarActiveBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"
+                                Padding="14,8"
+                                VerticalAlignment="Center">
+                            <StackPanel>
+                                <TextBlock Text="SIAP DIBERSIHKAN"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding SelectedBytesText}"
+                                           Style="{StaticResource MonoTextStyle}"
+                                           FontSize="24"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Error Banner -->
+                <Border Style="{StaticResource CardPanelStyle}"
+                        Background="{DynamicResource ProtectedBackgroundBrush}"
+                        BorderBrush="{DynamicResource ProtectedForegroundBrush}"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                        Margin="0,0,0,16">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Content="Pindai Ulang"
+                                Command="{Binding StartScanCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="Perhatian"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ProtectedForegroundBrush}" />
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       Margin="0,4,0,0"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Non-Admin Locked Categories Banner -->
+                <Border Style="{StaticResource CardPanelStyle}"
+                        Background="{DynamicResource ConfirmBackgroundBrush}"
+                        BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                        Visibility="{Binding HasLockedAdminGroups, Converter={StaticResource BoolToVisibility}}"
+                        Margin="0,0,0,16">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Content="Mulai Ulang sebagai Administrator"
+                                Command="{Binding ElevateAdminCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Kategori Sistem Terkunci (Mode Pengguna Standar)"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                            <TextBlock Text="{Binding AdminBannerMessage}"
+                                       Margin="0,3,0,0"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Loading / Scanning State -->
+                <Border Style="{StaticResource CardPanelStyle}"
+                        Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right"
+                                    Content="Batalkan Pindai"
+                                    Command="{Binding CancelScanCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Memindai Kategori Pembersihan..."
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding ScanProgressSummary}"
+                                           Style="{StaticResource MonoTextStyle}"
+                                           FontSize="12"
+                                           Margin="0,3,0,0"
+                                           Foreground="{DynamicResource AccentTextBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ProgressBar IsIndeterminate="True"
+                                     Style="{StaticResource ThinProgressBarStyle}"
+                                     Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding CurrentScanPath}"
+                                   Style="{StaticResource MonoTextStyle}"
+                                   FontSize="11.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Active Cleaning Progress Banner -->
+                <Border Style="{StaticResource CardPanelStyle}"
+                        Visibility="{Binding IsCleaning, Converter={StaticResource BoolToVisibility}}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right"
+                                    Content="Batalkan"
+                                    Command="{Binding CancelCleanCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <TextBlock Text="Sedang Menjalankan Pembersihan..."
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </DockPanel>
+                        <ProgressBar IsIndeterminate="True"
+                                     Style="{StaticResource ThinProgressBarStyle}"
+                                     Margin="0,0,0,8" />
+                        <TextBlock Text="{Binding CleanProgressText}"
+                                   Style="{StaticResource MonoTextStyle}"
+                                   FontSize="11.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty State -->
+                <Border Style="{StaticResource CardPanelStyle}"
+                        Visibility="{Binding IsEmptyState, Converter={StaticResource BoolToVisibility}}"
+                        Padding="24">
+                    <StackPanel HorizontalAlignment="Left" MaxWidth="620">
+                        <TextBlock Text="Belum Ada Hasil Pemindaian"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Margin="0,8,0,16"
+                                   FontSize="13"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="Mulai pemindaian drive yang dipilih di halaman Ringkasan untuk melihat daftar cache, file sementara, dan berkas lama yang dikelompokkan ke Zona Aman dan Perlu Persetujuan. Anda dapat menjalankan Simulasi (Dry-Run) sebelum menghapus apa pun." />
+                        <Button Content="Mulai Pemindaian"
+                                Command="{Binding StartScanCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Post-Scan Checklist Content -->
+                <StackPanel Visibility="{Binding ShowResultsContent, Converter={StaticResource BoolToVisibility}}">
+                    <!-- Zona Aman Section -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
+                        <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                Background="{DynamicResource SafeBackgroundBrush}"
+                                BorderBrush="{DynamicResource SafeForegroundBrush}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="AMAN"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SafeForegroundBrush}" />
+                        </Border>
+                        <TextBlock Text="Zona Aman (Direkomendasikan)"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding SafeGroups}"
+                                  ItemTemplate="{StaticResource CategoryGroupRowTemplate}" />
+
+                    <!-- Perlu Persetujuan Section -->
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,10">
+                        <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                Background="{DynamicResource ConfirmBackgroundBrush}"
+                                BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="PERSETUJUAN"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                        </Border>
+                        <TextBlock Text="Perlu Persetujuan (Tidak Dicentang Otomatis)"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding ConfirmGroups}"
+                                  ItemTemplate="{StaticResource CategoryGroupRowTemplate}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="1"
+                IsEnabled="{Binding IsAnyDialogOpen, Converter={StaticResource InverseBool}}"
+                Background="{DynamicResource SidebarBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="24,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
+                        <Run Text="Kategori dipilih: " />
+                        <Run Text="{Binding SelectedCategoryCount, Mode=OneWay}" FontWeight="SemiBold" />
+                        <Run Text=" | Perkiraan ruang bebas: " />
+                        <Run Text="{Binding SelectedBytesText, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Pindai Ulang"
+                            Command="{Binding StartScanCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0" />
+                    <Button Content="Simulasi (Dry-Run)"
+                            Command="{Binding SimulateCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0" />
+                    <Button Content="{Binding CleanButtonText}"
+                            Command="{Binding CleanCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Confirmation Dialog Overlay (Closable with Escape) -->
+        <Grid Grid.RowSpan="2"
+              Background="{DynamicResource ModalBackdropBrush}"
+              Visibility="{Binding IsConfirmDialogOpen, Converter={StaticResource BoolToVisibility}}"
+              IsVisibleChanged="ConfirmDialog_IsVisibleChanged">
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Width="520"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Padding="20"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <StackPanel>
+                    <TextBlock Text="Konfirmasi Pembersihan"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding ConfirmDialogBody}"
+                               Margin="0,10,0,0"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                    <Border Background="{DynamicResource ConfirmBackgroundBrush}"
+                            BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10,8"
+                            Margin="0,12,0,0"
+                            Visibility="{Binding HasConfirmDialogWarning, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ConfirmDialogWarning}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                    </Border>
+
+                    <TextBlock Text="Tekan Escape atau Batal untuk membatalkan."
+                               Margin="0,12,0,0"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button x:Name="ConfirmCancelButton"
+                                Content="Batal"
+                                Command="{Binding CloseDialogsCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Ya, Bersihkan Sekarang"
+                                Command="{Binding ConfirmExecuteCleanCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Dry-Run / Cleaning Result Overlay (Closable with Escape) -->
+        <Grid Grid.RowSpan="2"
+              Background="{DynamicResource ModalBackdropBrush}"
+              Visibility="{Binding IsResultDialogOpen, Converter={StaticResource BoolToVisibility}}"
+              IsVisibleChanged="ResultDialog_IsVisibleChanged">
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Width="640"
+                    MaxHeight="520"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Padding="20"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="{Binding ResultHeadline}"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding ResultStatsText}"
+                                   Style="{StaticResource MonoTextStyle}"
+                                   Margin="0,6,0,0"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource AccentTextBrush}" />
+                        <TextBlock Margin="0,4,0,10"
+                                   FontSize="11"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}">
+                            <Run Text="Log audit: " />
+                            <Run Text="{Binding ResultAuditLogPath, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                        <Button x:Name="ResultCloseButton"
+                                Content="Tutup (Esc)"
+                                Command="{Binding CloseDialogsCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+
+                    <Border Background="{DynamicResource BaseBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding LastExecutionItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:ExecutionItemResult}">
+                                        <StackPanel Margin="0,3">
+                                            <TextBlock Text="{Binding Path}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="11"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Message}"
+                                                       FontSize="11"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

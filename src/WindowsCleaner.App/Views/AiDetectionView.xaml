@@ -1,0 +1,349 @@
+<UserControl x:Class="WindowsCleaner.App.Views.AiDetectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+             xmlns:vm="clr-namespace:WindowsCleaner.App.ViewModels"
+             Background="{DynamicResource BaseBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="24,20,24,24">
+        <StackPanel MaxWidth="980">
+            <!-- Header -->
+            <DockPanel Margin="0,0,0,16">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Pindai Drive"
+                            Command="{Binding StartScanCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <Button Content="Batalkan Pindai"
+                            Command="{Binding CancelScanCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Deteksi AI (Lokal)"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                Background="{DynamicResource SafeBackgroundBrush}"
+                                BorderBrush="{DynamicResource SafeForegroundBrush}"
+                                Visibility="{Binding IsModelLoaded, Converter={StaticResource BoolToVisibility}}"
+                                Margin="10,0,0,0">
+                            <TextBlock Text="ONNX AKTIF"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SafeForegroundBrush}" />
+                        </Border>
+                        <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                Background="{DynamicResource ConfirmBackgroundBrush}"
+                                BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                                Visibility="{Binding ShowFallbackBanner, Converter={StaticResource BoolToVisibility}}"
+                                Margin="10,0,0,0">
+                            <TextBlock Text="FALLBACK AMAN"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Klasifikasi folder zona abu-abu menggunakan model ONNX lokal tanpa mengirim data keluar perangkat. Keputusan Anda tersimpan ke user_overrides.json."
+                               Margin="0,4,16,0"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Model Unavailable Fallback Banner -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Background="{DynamicResource ConfirmBackgroundBrush}"
+                    BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                    Visibility="{Binding ShowFallbackBanner, Converter={StaticResource BoolToVisibility}}"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding ModelStatusMessage}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                    <TextBlock Margin="0,4,0,0"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               Text="Berkas model classifier.onnx atau feature_schema.json belum tersedia. Seluruh folder zona abu-abu dialihkan ke status Perlu Persetujuan (fail-closed) dan tidak pernah dihapus otomatis." />
+                </StackPanel>
+            </Border>
+
+            <!-- Feedback Banner -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Background="{DynamicResource SafeBackgroundBrush}"
+                    BorderBrush="{DynamicResource SafeForegroundBrush}"
+                    Visibility="{Binding HasFeedback, Converter={StaticResource BoolToVisibility}}"
+                    Margin="0,0,0,16">
+                <TextBlock Text="{Binding FeedbackMessage}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource SafeForegroundBrush}" />
+            </Border>
+
+            <!-- Error State Banner -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Background="{DynamicResource ProtectedBackgroundBrush}"
+                    BorderBrush="{DynamicResource ProtectedForegroundBrush}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                    Margin="0,0,0,16">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Content="Pindai Ulang"
+                            Command="{Binding StartScanCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            VerticalAlignment="Center"
+                            Margin="12,0,0,0" />
+                    <StackPanel>
+                        <TextBlock Text="Gagal Memproses Deteksi AI"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ProtectedForegroundBrush}" />
+                        <TextBlock Text="{Binding ErrorMessage}"
+                                   Margin="0,4,0,0"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Loading / Scanning State -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right"
+                                Content="Batalkan Pindai"
+                                Command="{Binding CancelScanCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}" />
+                        <TextBlock Text="Sedang Memindai Folder Zona Abu-Abu..."
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </DockPanel>
+                    <ProgressBar IsIndeterminate="True"
+                                 Style="{StaticResource ThinProgressBarStyle}"
+                                 Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding CurrentScanPath}"
+                               Style="{StaticResource MonoTextStyle}"
+                               FontSize="11.5"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Pre-Scan Empty State -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Visibility="{Binding ShowPreScanEmptyState, Converter={StaticResource BoolToVisibility}}"
+                    Padding="22"
+                    Margin="0,0,0,16">
+                <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+                    <TextBlock Text="Belum Ada Hasil Deteksi Folder Zona Abu-Abu"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Margin="0,8,0,14"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="Mulai pemindaian drive yang dipilih agar WindowsCleaner menganalisis folder di luar aturan tetap (seperti folder sisa aplikasi di AppData, Downloads, atau cache di drive lain) beserta skor keyakinan dan alasan pemicunya." />
+                    <Button Content="Mulai Pemindaian"
+                            Command="{Binding StartScanCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Post-Scan Empty State -->
+            <Border Style="{StaticResource CardPanelStyle}"
+                    Visibility="{Binding ShowNoResultsEmptyState, Converter={StaticResource BoolToVisibility}}"
+                    Padding="22"
+                    Margin="0,0,0,16">
+                <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+                    <TextBlock Text="Tidak Ada Folder Zona Abu-Abu yang Menunggu Tinjauan"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Margin="0,8,0,14"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="Seluruh kandidat folder zona abu-abu sudah ditinjau atau tidak ditemukan folder baru di luar aturan standar." />
+                    <Button Content="Pindai Ulang Drive C:"
+                            Command="{Binding StartScanCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Predictions List -->
+            <StackPanel Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding SummaryCountText}"
+                               Style="{StaticResource MonoTextStyle}"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="Kandidat Folder Hasil Klasifikasi"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AiDetectionItemViewModel}">
+                            <Border Style="{StaticResource CardPanelStyle}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <StackPanel DockPanel.Dock="Right"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Center"
+                                                    Margin="12,0,0,0">
+                                            <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                                    Background="{DynamicResource SidebarActiveBackgroundBrush}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                    Margin="0,0,8,0">
+                                                <TextBlock Style="{StaticResource MonoTextStyle}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentTextBrush}">
+                                                    <Run Text="Keyakinan: " Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <Run Text="{Binding ConfidenceText, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Border>
+
+                                            <TextBlock Text="{Binding SizeText}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentTextBrush}" />
+                                        </StackPanel>
+
+                                        <StackPanel>
+                                            <WrapPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                                        Background="{DynamicResource SafeBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource SafeForegroundBrush}"
+                                                        Visibility="{Binding IsSafeZone, Converter={StaticResource BoolToVisibility}}"
+                                                        Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding ZoneBadgeText}"
+                                                               FontSize="10"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource SafeForegroundBrush}" />
+                                                </Border>
+                                                <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                                        Background="{DynamicResource ConfirmBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource ConfirmForegroundBrush}"
+                                                        Visibility="{Binding IsConfirmZone, Converter={StaticResource BoolToVisibility}}"
+                                                        Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding ZoneBadgeText}"
+                                                               FontSize="10"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource ConfirmForegroundBrush}" />
+                                                </Border>
+                                                <Border Style="{StaticResource ZoneBadgeBorderStyle}"
+                                                        Background="{DynamicResource ProtectedBackgroundBrush}"
+                                                        BorderBrush="{DynamicResource ProtectedForegroundBrush}"
+                                                        Visibility="{Binding IsProtectedZone, Converter={StaticResource BoolToVisibility}}"
+                                                        Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding ZoneBadgeText}"
+                                                               FontSize="10"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource ProtectedForegroundBrush}" />
+                                                </Border>
+
+                                                <TextBlock Text="{Binding CategoryName}"
+                                                           FontSize="13.5"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            </WrapPanel>
+
+                                            <TextBlock Text="{Binding Path}"
+                                                       Style="{StaticResource MonoTextStyle}"
+                                                       FontSize="12"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <TextBlock Text="{Binding Reason}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                                    <!-- Top-3 Trigger Reasons -->
+                                    <Border Background="{DynamicResource BaseBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="10,8"
+                                            Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Alasan Pemicu Utama"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Margin="0,0,0,4"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <ItemsControl ItemsSource="{Binding TopReasons}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock FontSize="12"
+                                                                   Margin="0,2,0,0"
+                                                                   TextWrapping="Wrap"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}">
+                                                            <Run Text="- " Foreground="{DynamicResource AccentTextBrush}" />
+                                                            <Run Text="{Binding ., Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="Jangan Hapus"
+                                                    Command="{Binding DataContext.MarkProtectedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Margin="0,0,8,0"
+                                                    automation:AutomationProperties.Name="Tandai folder ini Jangan Hapus" />
+                                            <Button Content="Tandai Aman Permanen"
+                                                    Command="{Binding DataContext.MarkSafeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    automation:AutomationProperties.Name="Tandai folder ini Aman Permanen" />
+                                        </StackPanel>
+
+                                        <TextBlock VerticalAlignment="Center"
+                                                   Style="{StaticResource MonoTextStyle}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}">
+                                            <Run Text="{Binding FileCountText, Mode=OneWay}" />
+                                            <Run Text=" | Diubah: " />
+                                            <Run Text="{Binding LastModifiedText, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
