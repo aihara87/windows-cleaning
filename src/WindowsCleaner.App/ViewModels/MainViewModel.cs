@@ -618,6 +618,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(ElevationStatusText));
         OnPropertyChanged(nameof(ToggleSidebarTooltip));
+        if (!IsScanning &&
+            (string.Equals(StatusMessage, "Siap memindai drive sistem.", StringComparison.Ordinal) ||
+             string.Equals(StatusMessage, "Ready to scan system drive.", StringComparison.Ordinal)))
+        {
+            StatusMessage = _localization.Get("Str_Main_ReadyStatus", "Siap memindai drive sistem.");
+        }
         CleaningViewModel.RefreshLocalizedLabels();
         AuditLogViewModel.Refresh();
         ProtectedViewModel.Refresh();

@@ -2,13 +2,18 @@
 .cache/
 .venv/
 
-# .NET build, test, and publish outputs
+# .NET build, test, package, and publish outputs
 bin/
 obj/
 publish/
 dist/
 TestResults/
+coverage*/
 *.trx
+*.nupkg
+*.snupkg
+*.zip
+SHA256SUMS.txt
 
 # Python & ML local artifacts / raw scan exports
 __pycache__/
@@ -20,11 +25,16 @@ ml/data/
 ml/*.csv
 ml/*.jsonl
 
-# Secrets, local runtime state, and audit logs
+# Secrets, local runtime state, temporary files, and audit logs
 .env
 .env.*
 logs/
 *.log
+*.tmp
+*.bak
+*.orig
+*.dmp
+.diag_*.txt
 user_overrides.json
 settings.json
 

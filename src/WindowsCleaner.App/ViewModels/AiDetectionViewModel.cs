@@ -23,7 +23,9 @@ public sealed class AiDetectionItemViewModel : ObservableObject
         Reason = classification.Reason;
         TotalBytes = candidate.TotalBytes;
         SizeText = ByteSizeFormatter.Format(candidate.TotalBytes);
-        FileCountText = $"{candidate.FileCount.ToString("N0", CultureInfo.InvariantCulture)} berkas";
+        FileCountText = LocalizationService.Current.Format(
+            "Str_Common_FilesUnit",
+            candidate.FileCount.ToString("N0", CultureInfo.InvariantCulture));
         LastModifiedText = candidate.LatestWriteUtc.ToLocalTime().ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
 
         ConfidenceText = classification.Confidence.HasValue
@@ -32,9 +34,9 @@ public sealed class AiDetectionItemViewModel : ObservableObject
 
         ZoneBadgeText = Zone switch
         {
-            SafetyZone.Safe => "AMAN (RECYCLE BIN)",
-            SafetyZone.Protected => "DILARANG",
-            _ => "PERLU PERSETUJUAN"
+            SafetyZone.Safe => LocalizationService.Current.Get("Str_Common_ZoneSafe", "AMAN"),
+            SafetyZone.Protected => LocalizationService.Current.Get("Str_Common_ZoneProtected", "DILARANG"),
+            _ => LocalizationService.Current.Get("Str_Common_ZoneConfirmFull", "PERLU PERSETUJUAN")
         };
 
         var reasons = classification.TopFeatures?
