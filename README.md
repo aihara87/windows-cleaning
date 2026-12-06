@@ -92,3 +92,7 @@ Every push to `main` (excluding docs-only changes) runs [release.yml](.github/wo
 1. Restores, builds in `Release`, and runs all tests.
 2. Automatically increments the SemVer tag (`v1.0.0`, then `patch` by default, `minor` for `feat:`, `major` for `feat!:` / `BREAKING CHANGE:`).
 3. Publishes a self-contained `win-x64` portable `.zip` with version metadata and `SHA256SUMS.txt`, then publishes a GitHub Release with generated notes.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
